@@ -21,9 +21,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="assets/fonts/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=17">
+    <link rel="stylesheet" href="styles.css?v=18">
     <script>document.documentElement.classList.add("js")</script>
-    <script src="script.js?v=17" defer></script>
+    <script src="script.js?v=18" defer></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -46,11 +46,13 @@
             <canvas class="sunrise" aria-hidden="true"></canvas>
             <i class="cross-x" aria-hidden="true"></i>
             <i class="cross-y" aria-hidden="true"></i>
-            <svg class="ring" viewBox="-110 -110 220 220" aria-hidden="true">
-                <circle r="104" pathLength="360"/>
-                <circle class="ticks" r="101" pathLength="360"/>
-                <path d="M0-109v9M0 109v-9M-109 0h9M109 0h-9"/>
-            </svg>
+            <div class="scope" aria-hidden="true">
+                <svg class="ring" viewBox="-110 -110 220 220">
+                    <circle r="104" pathLength="360"/>
+                    <circle class="ticks" r="101" pathLength="360"/>
+                    <path d="M0-109v9M0 109v-9M-109 0h9M109 0h-9"/>
+                </svg>
+            </div>
             <div class="hero-text">
                 <h1>Medhansh <br>Bhagchandani</h1>
                 <p>Operations Research and Engineering student at Cornell University, interested in energy, water and sustainability.</p>

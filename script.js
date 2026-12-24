@@ -358,6 +358,7 @@ function water(canvas, area, { place, form, picky = 1 }) {
     }
 
     ctx.clearRect(0, 0, width, height);
+    if (picture?.shade) picture.track?.(strength);
 
     let xs = range(-12, width + 12, 12);
     let wave = waves(xs);
@@ -520,11 +521,13 @@ const hero = water(document.querySelector('.sunrise'), document.querySelector('.
       return 0.8 * up * clamp(1 - depth) * clamp((reach - Math.abs(dx - sway)) / (radius * 0.12));
     }
 
-    sun = { left: centerX - radius, top: highest - radius, width: radius * 2, height: radius * 2 };
+    sun = { left: centerX - radius, top: highest - radius, width: radius * 2, height: radius * 2, horizon };
+    if (locked === 'sun') lock('sun', true);
 
     return {
       shade: opened ? shade : null, x: centerX - radius * 1.2, w: radius * 2.4,
       gap: Math.max(4.5, radius / 38),
+      track: strength => follow((1 - strength) * radius * 2),
       // On narrow screens the scene sits above the text and fades into it.
       fade: wide ? null : [textTop - 60, textTop + 5],
     };
@@ -541,15 +544,40 @@ const corners = Array.from({ length: 4 }, () => {
   main.append(corner);
   return corner;
 });
+const scope = document.querySelector('.scope');
 const ring = document.querySelector('.ring');
 let locked = null;
+let sunk = 0, lifted = 0;
+
+// The ring and the top marks ride down with the sun while the bottom marks rise
+// to the waterline, so the frame closes around whatever is left of the sun.
+function follow(distance) {
+  sunk = distance;
+  lifted = Math.min(distance, sun.top + sun.height - sun.horizon);
+  // The scope's lower edge cuts the ring off. It slides up as the ring slides
+  // down, so the browser only moves layers and repaints nothing.
+  const rise = lifted * 1.5;
+  scope.style.overflow = scrollY > 8 ? 'hidden' : '';
+  scope.style.translate = `0 ${-rise}px`;
+  ring.style.translate = `0 ${sunk + rise}px`;
+  if (locked === 'sun') corners.forEach((corner, i) => { corner.style.translate = `0 ${shift('sun', i)}px`; });
+}
+// How far a mark sits from its resting place: top pair down, bottom pair up.
+const shift = (target, i) => (target !== 'sun' ? 0 : i < 2 ? sunk : -lifted);
+const sunIsUp = () => scrollY < heroArea.offsetHeight * 0.5;
 
 function lock(target, moved = false) {
   if (target === locked && !moved) return;
+  const previous = locked;
   locked = target;
   ring.style.opacity = target === 'sun' ? 1 : 0;
   corners.forEach(corner => { corner.style.opacity = target ? 1 : 0; });
   if (!target) return;
+  corners.forEach((corner, i) => {
+    const from = shift(previous, i), to = shift(target, i);
+    corner.style.translate = `0 ${to}px`;
+    if (from !== to && !still.matches) corner.animate({ translate: [`0 ${from}px`, `0 ${to}px`] }, { duration: 600, easing: EASE });
+  });
   let box = sun;
   let space = 18;
   if (target !== 'sun') {
@@ -567,6 +595,7 @@ function lock(target, moved = false) {
     ring.style.width = ring.style.height = `${size}px`;
     ring.style.left = `${box.left + (box.width - size) / 2}px`;
     ring.style.top = `${box.top + (box.height - size) / 2}px`;
+    scope.style.height = `${box.top + (box.height + size) / 2}px`;
   }
   if (still.matches || moved) return;
 
@@ -580,10 +609,10 @@ if (hasMouse) {
     .forEach(entry => entry.addEventListener('pointerenter', () => lock(entry)));
 }
 addEventListener('scroll', () => {
-  const inHero = scrollY < innerHeight * 0.15;
-  if (!opened) return;
-  if (inHero && locked !== 'sun') lock('sun');
-  else if (!inHero && locked === 'sun') lock(null);
+  if (!opened || hunting) return;
+  const atTop = scrollY < innerHeight * 0.15;
+  if (locked !== 'sun' && (atTop || (!locked && sunIsUp()))) lock('sun');
+  else if (locked === 'sun' && !sunIsUp()) lock(null);
 }, { passive: true });
 addEventListener('resize', () => lock(locked, true));
 
@@ -684,7 +713,7 @@ async function hunt() {
     crossY.animate(path('X', [0, over, over, x, x]), timing),
   ];
   await Promise.all(moves.map(move => move.finished));
-  if (scrollY < innerHeight * 0.15) lock('sun');
+  if (sunIsUp()) lock('sun');
   aim(x, y, 0.8);
   moves.forEach(move => move.cancel());
   requestAnimationFrame(() => aim(x, y, 0));

@@ -335,7 +335,8 @@ h1 {
 .cross-x { width: 100%; height: 1px; }
 .cross-y { width: 1px; height: 100%; }
 
-/* Range ring around the sun */
+/* Range ring around the sun, cut off at the waterline as it sets */
+.scope { position: absolute; inset: 0 0 auto; pointer-events: none; will-change: translate; }
 .ring {
     position: absolute;
     top: 0;
@@ -345,6 +346,7 @@ h1 {
     stroke-width: 1px;
     opacity: 0;
     pointer-events: none;
+    will-change: translate;
 }
 .ring * { vector-effect: non-scaling-stroke; }
 .ring .ticks { stroke-width: 5px; stroke-dasharray: 0.35 4.65; }
@@ -370,6 +372,7 @@ h1 {
     border-width: 1.5px 0 0 1.5px;
     opacity: 0;
     pointer-events: none;
+    will-change: translate;
 }
 .lock:nth-of-type(2) { border-width: 1.5px 1.5px 0 0; }
 .lock:nth-of-type(3) { border-width: 0 1.5px 1.5px 0; }
