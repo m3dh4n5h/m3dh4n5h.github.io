@@ -1,5 +1,6 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+let opened = still.matches;
 const clamp = value => Math.min(1, Math.max(0, value));
 
 /* Nav */
@@ -108,46 +109,57 @@ function splitLetters(heading) {
   return [...visual.querySelectorAll('.word span')];
 }
 
-function rise(letters, delay = 0) {
-  letters.forEach((letter, i) => {
-    letter.style.transform = '';
-    letter.animate(
-      { transform: ['translateY(115%)', 'none'] },
-      { duration: 1100, delay: delay + i * 40, easing: EASE, fill: 'backwards' }
-    );
-  });
+// Decode a title: every letter flickers through others, then locks into place
+// from left to right. Widths are pinned meanwhile so the line does not jump.
+// Each letter only swaps with others about as wide, so they never overlap.
+const LETTERS = ['fijlrt', 'aceghnopsuvxz', 'mw', 'ABEHKNRSX'];
+const swapFor = letter => {
+  const set = LETTERS.find(group => group.includes(letter)) ?? LETTERS[letter === letter.toLowerCase() ? 1 : 3];
+  return set[Math.floor(Math.random() * set.length)];
+};
+
+function decode(letters, duration) {
+  const cells = letters.map(cell => ({ cell, letter: cell.dataset.letter ??= cell.textContent, width: cell.getBoundingClientRect().width }));
+  cells.forEach(({ cell, width }) => { cell.style.width = `${width}px`; });
+  const start = performance.now();
+  let tick = -1;
+  (function flicker(now) {
+    const progress = clamp((now - start) / duration);
+    // Swap letters about 20 times a second, whatever the screen's refresh rate.
+    const turn = Math.floor((now - start) / 50);
+    if (turn !== tick || progress === 1) {
+      tick = turn;
+      cells.forEach(({ cell, letter }, i) => {
+        const locked = progress === 1 || progress * 1.25 - 0.25 > i / cells.length;
+        cell.textContent = locked ? letter : swapFor(letter);
+        if (locked) cell.style.width = '';
+      });
+    }
+    if (progress < 1) requestAnimationFrame(flicker);
+  })(start);
 }
 
 const intro = document.querySelector('.hero-text');
 const lead = document.querySelector('.lead');
 
 if (!still.matches) {
-  rise(splitLetters(intro.querySelector('h1')), 150);
-  intro.querySelectorAll('p, .button').forEach((element, i) => element.animate(
-    { opacity: [0, 1], transform: ['translateY(14px)', 'none'] },
-    { duration: 800, delay: 900 + i * 120, easing: EASE, fill: 'backwards' }
-  ));
-
-  // Section titles rise letter by letter.
+  // Section titles decode.
   const headings = new Map();
   document.querySelectorAll('h2').forEach(heading => headings.set(heading, splitLetters(heading)));
   onView([...headings.keys()], 14, heading => {
-    if (heading.dataset.shown) return;
-    heading.dataset.shown = true;
-    rise(headings.get(heading));
-  }, heading => {
-    delete heading.dataset.shown;
-    headings.get(heading).forEach(letter => { letter.style.transform = 'translateY(115%)'; });
-  });
+    if (heading.style.opacity !== '0') return;
+    heading.style.opacity = '';
+    decode(headings.get(heading), 900);
+  }, heading => { heading.style.opacity = 0; });
 
-  // Entry names rise as one line, which keeps their link underline.
+  // Entry names are uncovered from left to right, which keeps their link underline.
   onView(document.querySelectorAll('h3'), 5, title => {
     if (title.style.opacity !== '0') return;
     title.style.opacity = '';
-    title.animate({
-      clipPath: ['inset(0 -5% 100% -5%)', 'inset(-10% -5% -20% -5%)'],
-      transform: ['translateY(100%)', 'none'],
-    }, { duration: 1000, easing: EASE });
+    title.animate(
+      { clipPath: ['inset(-10% 100% -20% 0)', 'inset(-10% 0 -20% 0)'] },
+      { duration: 900, easing: EASE }
+    );
     title.closest('article').classList.add('seen');
   }, title => { title.style.opacity = 0; });
 
@@ -169,7 +181,6 @@ if (!still.matches) {
     title.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease' });
   }, title => { title.style.opacity = 0; });
 }
-intro.classList.add('ready');
 
 /* Water lines */
 
@@ -344,6 +355,8 @@ function sheet(w, h) {
   return canvas.getContext('2d', { willReadFrequently: true });
 }
 
+let sun;
+
 // Hero: a sun that rises out of the water on load, and sets as the page scrolls.
 const hero = water(document.querySelector('.sunrise'), document.querySelector('.hero'), {
   form: height => 1 - clamp(scrollY / (height * 0.75)),
@@ -372,14 +385,63 @@ const hero = water(document.querySelector('.sunrise'), document.querySelector('.
       return 0.8 * up * clamp(1 - depth) * clamp((reach - Math.abs(dx - sway)) / (radius * 0.12));
     }
 
+    sun = { left: centerX - radius, top: highest - radius, width: radius * 2, height: radius * 2 };
+
     return {
-      shade, x: centerX - radius * 1.2, w: radius * 2.4,
+      shade: opened ? shade : null, x: centerX - radius * 1.2, w: radius * 2.4,
       gap: Math.max(4.5, radius / 38),
       // On narrow screens the scene sits above the text and fades into it.
       fade: wide ? null : [textTop - 60, textTop + 5],
     };
   },
 });
+
+// Corner marks close in on the sun, then on whichever entry is being read:
+// the one under the mouse, or on touch screens the one mid-screen.
+const main = document.querySelector('main');
+const corners = Array.from({ length: 4 }, () => {
+  const corner = document.createElement('i');
+  corner.className = 'lock';
+  corner.ariaHidden = 'true';
+  main.append(corner);
+  return corner;
+});
+let locked = null;
+
+function lock(target) {
+  locked = target;
+  corners.forEach(corner => { corner.style.opacity = target ? 1 : 0; });
+  if (!target) return;
+  let box = sun;
+  let space = 18;
+  if (target !== 'sun') {
+    const a = target.getBoundingClientRect(), b = main.getBoundingClientRect();
+    box = { left: a.left - b.left, top: a.top - b.top, width: a.width, height: a.height };
+    space = innerWidth > 900 ? 22 : 12;
+  }
+  const left = box.left - space, top = box.top - space;
+  const right = box.left + box.width + space - 14, bottom = box.top + box.height + space - 14;
+  [[left, top], [right, top], [right, bottom], [left, bottom]].forEach(([x, y], i) => {
+    corners[i].style.transform = `translate(${x}px, ${y}px)`;
+  });
+}
+
+const entriesList = document.querySelectorAll('.entries article, .impact-grid article');
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  entriesList.forEach(entry => entry.addEventListener('pointerenter', () => lock(entry)));
+} else {
+  const middle = new IntersectionObserver(seen => seen.forEach(entry => {
+    if (entry.isIntersecting) lock(entry.target);
+  }), { rootMargin: '-45% 0px -55% 0px' });
+  entriesList.forEach(entry => middle.observe(entry));
+}
+addEventListener('scroll', () => {
+  const inHero = scrollY < innerHeight * 0.15;
+  if (!opened) return;
+  if (inHero && locked !== 'sun') lock('sun');
+  else if (!inHero && locked === 'sun') lock(null);
+}, { passive: true });
+addEventListener('resize', () => lock(locked));
 
 // Contact: the water swells into "Say hello" as it scrolls into view.
 const helloCanvas = document.querySelector('.hello');
@@ -411,3 +473,45 @@ document.fonts.load(`100px ${SERIF}`).then(() => {
   serifReady = true;
   hello.layout();
 });
+
+/* Opening: a bar runs across a black screen, then the name decodes, the sun
+   rises, and the corner marks close in on it. */
+
+function open() {
+  opened = true;
+  document.documentElement.classList.add('ready');
+  hero.layout();
+  const atTop = scrollY < innerHeight * 0.15;
+  if (still.matches) {
+    if (atTop) lock('sun');
+    return;
+  }
+  const appear = (element, delay, from = 'none') => element.animate(
+    { opacity: [0, 1], transform: [from, 'none'] },
+    { duration: 900, delay, easing: EASE, fill: 'backwards' }
+  );
+  decode(splitLetters(intro.querySelector('h1')), 1300);
+  appear(header, 200);
+  appear(document.querySelector('.sunrise'), 0);
+  intro.querySelectorAll('p, .button').forEach((element, i) => appear(element, 700 + i * 120, 'translateY(14px)'));
+
+  if (!atTop) return;
+  corners.forEach((corner, i) => {
+    const x = i === 0 || i === 3 ? 24 : innerWidth - 38;
+    const y = i < 2 ? 24 : innerHeight - 110;
+    corner.style.transform = `translate(${x}px, ${y}px)`;
+  });
+  setTimeout(() => { if (!locked && scrollY < innerHeight * 0.15) lock('sun'); }, 1000);
+}
+
+if (still.matches) open();
+else {
+  const bar = document.createElement('i');
+  bar.className = 'load-bar';
+  document.body.append(bar);
+  bar.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
+    .finished.then(() => {
+      open();
+      bar.animate({ opacity: [1, 0] }, { duration: 400, fill: 'forwards' }).finished.then(() => bar.remove());
+    });
+}

@@ -13,11 +13,14 @@
 }
 
 :root {
-    --bg: #ffffff;
-    --text: #16181a;
-    --muted: #54595e;
-    --line: #e4e6e8;
-    --water: #aab0b5;
+    color-scheme: dark;
+    --bg: #0b0c0e;
+    --text: #f1f2f3;
+    --muted: #a4a9ae;
+    --line: #25292d;
+    --mark: #6d747a;
+    --water: #3a4046;
+    --signal: #ff6a2b;
 
     --serif: 'Libre Caslon Condensed', 'Iowan Old Style', Georgia, serif;
     --sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -27,7 +30,6 @@
     /* Centers header, sections and footer on the same 76rem column. */
     --edge: max(var(--gutter), calc((100% - 76rem) / 2));
     --section: clamp(5rem, 10vw, 8rem);
-    --radius: 6px;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -61,7 +63,7 @@ h2 {
     letter-spacing: -0.015em;
 }
 
-h3 a { text-decoration-color: #c3c7cb; text-underline-offset: 0.18em; }
+h3 a { text-decoration-color: var(--mark); text-underline-offset: 0.18em; }
 
 h3 {
     font-size: 1.75rem;
@@ -73,7 +75,7 @@ p { text-wrap: pretty; }
 
 a {
     color: var(--text);
-    text-decoration-color: #9aa0a6;
+    text-decoration-color: var(--mark);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
     transition: color 150ms ease, text-decoration-color 150ms ease;
@@ -137,7 +139,7 @@ nav a[aria-current], nav a:active { color: var(--text); }
     bottom: 0.55rem;
     width: 1px;
     height: 2px;
-    background: var(--text);
+    background: var(--signal);
     transform-origin: left;
     opacity: 0;
     pointer-events: none;
@@ -158,12 +160,14 @@ nav a[aria-current], nav a:active { color: var(--text); }
 .menu-open .roll span { transform: translateY(-100%); }
 
 /* Shared section frame */
-main { overflow-x: clip; }
+main { position: relative; overflow-x: clip; }
 main > section {
     padding-inline: var(--edge);
 }
+main > .split { padding-bottom: var(--section); }
 main > section:not(.hero) {
     padding-top: var(--section);
+    border-top: 1px solid var(--line);
     /* Nav jumps land on the heading, not on the empty space above it. */
     scroll-margin-top: calc(2.5rem - var(--section));
 }
@@ -215,7 +219,6 @@ h1 {
 .button {
     display: inline-block;
     padding: 0.8rem 1.6rem;
-    border-radius: var(--radius);
     background: var(--text);
     color: var(--bg);
     font-weight: 600;
@@ -250,7 +253,6 @@ h1 {
     float: right;
     width: 14rem;
     margin: 0.5rem 0 2rem 3rem;
-    border-radius: var(--radius);
 }
 
 .skills {
@@ -290,7 +292,7 @@ h1 {
     margin-block: 1rem 0.75rem;
     padding-left: 1.1rem;
 }
-.entries li::marker { color: #9aa0a6; }
+.entries li::marker { color: var(--mark); }
 
 /* Social impact */
 .impact-grid {
@@ -301,15 +303,20 @@ h1 {
 .impact-grid .role { margin-top: 0.1rem; }
 .impact-grid article > p:last-child { margin-top: 0.5rem; }
 
-/* Letters that rise into place (script.js splits the headings) */
-.word {
-    display: inline-block;
-    overflow: hidden;
-    padding: 0.1em 0.06em 0.3em;
-    margin: -0.1em -0.06em -0.3em;
-    vertical-align: top;
+/* Titles split into letters, so script.js can decode them */
+.word { display: inline-block; white-space: nowrap; }
+.word span { display: inline-block; text-align: center; }
+
+/* The bar that runs across the top while the page opens */
+.load-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 3;
+    height: 3px;
+    background: var(--signal);
+    transform-origin: left;
+    pointer-events: none;
 }
-.word span { display: inline-block; }
 .sr {
     position: absolute;
     width: 1px;
@@ -318,6 +325,22 @@ h1 {
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+/* Four corner marks that lock onto the sun, then onto each entry (script.js) */
+.lock {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: solid var(--signal);
+    border-width: 1.5px 0 0 1.5px;
+    opacity: 0;
+    pointer-events: none;
+}
+.lock:nth-of-type(2) { border-width: 1.5px 1.5px 0 0; }
+.lock:nth-of-type(3) { border-width: 0 1.5px 1.5px 0; }
+.lock:nth-of-type(4) { border-width: 0 0 1.5px 1.5px; }
 
 /* Contact */
 main > .contact {
@@ -357,7 +380,7 @@ footer {
 
 @media (hover: hover) and (pointer: fine) {
     a:hover { color: var(--text); text-decoration-color: currentColor; }
-    .button:hover { background: #3a3f44; color: var(--bg); }
+    .button:hover { background: #cfd2d5; color: var(--bg); }
     /* Pointing at one entry softens its neighbours. */
     .entries article, .impact-grid article { transition: opacity 250ms ease; }
     .entries:has(article:hover) article:not(:hover),
@@ -411,11 +434,12 @@ footer {
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
 
+    .lock { transition: transform 600ms var(--ease-out), opacity 300ms ease; }
     .nav-line { transition: transform 350ms var(--ease-out), opacity 150ms ease; }
     .roll span { transition: transform 350ms var(--ease-out); }
 
-    /* Holds the intro until its entrance starts; shows it anyway if the script fails. */
-    .js .hero-text:not(.ready) { animation: hold 1.5s step-end; }
+    /* The page opens black until the intro starts; it shows anyway if the script fails. */
+    .js:not(.ready) :is(.site-header, .hero-text, .sunrise) { animation: hold 3s step-end; }
     @keyframes hold { from { opacity: 0; } }
 
     /* Dividers draw across as each entry arrives. */
