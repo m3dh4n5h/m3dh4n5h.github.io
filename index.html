@@ -1,510 +1,190 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Medhansh Bhagchandani</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=5">
+    <meta name="description" content="Medhansh Bhagchandani is an Operations Research and Engineering student at Cornell University interested in energy, water and sustainability.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="preload" href="assets/fonts/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=10">
+    <script src="script.js?v=10" defer></script>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to content</a>
 
-    <!-- Navigation -->
-    <nav id="navbar">
-        <div class="nav-container">
-            <a href="#hero" class="nav-logo">M<span>.</span></a>
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#projects">Experience</a></li>
-                <li><a href="#social-impact">Social Impact</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-            <div class="nav-actions">
-                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-                    <svg class="theme-icon sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                    <svg class="theme-icon moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                </button>
-                <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
+    <header class="site-header">
+        <a class="wordmark" href="#hero">Medhansh</a>
+        <nav aria-label="Main">
+            <a href="#about">About</a>
+            <a href="#projects">Experience</a>
+            <a href="#social-impact">Social Impact</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main id="main">
+
+        <section id="hero" class="hero">
+            <div class="hero-text">
+                <h1>Medhansh Bhagchandani</h1>
+                <p>Operations Research and Engineering student at Cornell University, interested in energy, water and sustainability.</p>
+                <a class="button" href="mailto:mb2765@cornell.edu">Email me</a>
             </div>
-        </div>
-    </nav>
+            <img class="hero-photo"
+                 src="assets/headshot-1040.jpg"
+                 srcset="assets/headshot-640.jpg 640w, assets/headshot-1040.jpg 1040w"
+                 sizes="(max-width: 800px) 224px, 320px"
+                 width="1040" height="1300" fetchpriority="high"
+                 alt="Medhansh Bhagchandani, smiling, in a dark suit and tie">
+        </section>
 
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <ul>
-            <li><a href="#about" class="mobile-link">About</a></li>
-            <li><a href="#skills" class="mobile-link">Skills</a></li>
-            <li><a href="#projects" class="mobile-link">Experience</a></li>
-            <li><a href="#social-impact" class="mobile-link">Social Impact</a></li>
-            <li><a href="#contact" class="mobile-link">Contact</a></li>
-        </ul>
-    </div>
+        <canvas class="water" aria-hidden="true"></canvas>
 
-    <!-- Hero -->
-    <section id="hero">
-        <div class="hero-bg">
-            <div class="hero-orb orb-1"></div>
-            <div class="hero-orb orb-2"></div>
-            <div class="hero-orb orb-3"></div>
-        </div>
-        <div class="hero-content">
-            <p class="hero-greeting">Hi, I'm</p>
-            <h1 class="hero-title">Medhansh</h1>
-            <p class="hero-subtitle">I'm committed to <span id="typedText"></span><span class="cursor">|</span></p>
-            <p class="hero-description">Chemical Engineering student at Cornell University. Researcher, leader, and someone passionate about energy, sustainability, and making a tangible impact on the world.</p>
-            <div class="hero-cta">
-                <a href="#projects" class="btn btn-primary">My Experience</a>
-                <a href="#contact" class="btn btn-outline">Get In Touch</a>
+        <section id="about" class="about">
+            <h2>About</h2>
+            <div class="about-text">
+                <p class="lead">I care about engineering that solves real problems in energy and sustainability.</p>
+                <p>I study Operations Research and Engineering at Cornell, where I also teach a programming lab and work on the Engineers Without Borders project team. I have also run field trials with robots in Singapore and researched drinking water and catalysts.</p>
+                <p>In Singapore I led a police patrol group, trained new officers and worked national events, which shaped how I lead when the stakes are high. Away from work, I'm usually on a long run, reading about policy or exploring a new city.</p>
+
+                <dl id="skills" class="skills">
+                    <div>
+                        <dt>Research</dt>
+                        <dd>Systematic review, data analysis, object detection, X-ray diffraction</dd>
+                    </div>
+                    <div>
+                        <dt>Tools</dt>
+                        <dd>Python, AutoCAD, Excel</dd>
+                    </div>
+                    <div>
+                        <dt>Leadership</dt>
+                        <dd>Operations planning, teaching, team training, recruitment, fundraising</dd>
+                    </div>
+                </dl>
             </div>
-            <div class="hero-scroll">
-                <span>Scroll down</span>
-                <div class="scroll-indicator">
-                    <div class="scroll-dot"></div>
+        </section>
+
+        <section id="projects" class="experience">
+            <h2>Experience</h2>
+
+            <article>
+                <p class="when">Aug 2026 to present</p>
+                <div>
+                    <h3><a href="https://bowers.cornell.edu" target="_blank" rel="noopener">Cornell Bowers CIS</a></h3>
+                    <p class="role">Teaching Assistant, CS 1110</p>
+                    <p>Teach a weekly lab section of Cornell's introductory programming course, give written feedback on assignments, and work through errors with students one-on-one in lab and consulting hours.</p>
                 </div>
+            </article>
+
+            <article>
+                <p class="when">May to Aug 2026</p>
+                <div>
+                    <h3><a href="https://www.dsta.gov.sg" target="_blank" rel="noopener">Defence Science and Technology Agency</a></h3>
+                    <p class="role">Robotics Intern, Singapore</p>
+                    <p>Supported the drone show at the National Day Parade and ran a multi-robot field trial for a cross-agency collaboration. Built a logistics app to track assets, and trained an object detection model on a custom-labeled dataset.</p>
+                </div>
+            </article>
+
+            <article>
+                <p class="when">Aug 2023 to Aug 2025</p>
+                <div>
+                    <h3><a href="https://www.spf.gov.sg" target="_blank" rel="noopener">Singapore Police Force</a></h3>
+                    <p class="role">Group Leader</p>
+                    <p>Led a patrol group protecting Singapore's land transport network, including deployments at the National Day Parade and General Election. Trained new officers and planned deployments in base operations support. Received the Commander's Award for Outstanding Performance.</p>
+                </div>
+            </article>
+
+            <article>
+                <p class="when">Jun to Jul 2023</p>
+                <div>
+                    <h3><a href="https://waterinstitute.unc.edu" target="_blank" rel="noopener">Water Institute, UNC</a></h3>
+                    <p class="role">Research Assistant</p>
+                    <p>Worked with a global research team on a systematic review of lead in drinking water across low- and middle-income countries, screening studies and extracting data from journal articles.</p>
+                    <a href="https://www.researchgate.net/publication/392829953_Lead_Pb_contamination_in_drinking_water_in_low-_and_middle-income_countries_a_systematic_review_and_meta-analysis" target="_blank" rel="noopener">Read the paper</a>
+                </div>
+            </article>
+
+            <article>
+                <p class="when">Jun to Jul 2023</p>
+                <div>
+                    <h3><a href="https://www.rimergroup.com" target="_blank" rel="noopener">Rimer Group, University of Houston</a></h3>
+                    <p class="role">Research Assistant</p>
+                    <p>Studied the properties of zeolite precursors and how they crystallize, using X-ray diffraction and other techniques to analyze structure, purity and phase development across samples.</p>
+                </div>
+            </article>
+
+            <article>
+                <p class="when">Jun to Jul 2022</p>
+                <div>
+                    <h3><a href="https://cistar.us" target="_blank" rel="noopener">CISTAR Young Scholars</a></h3>
+                    <p class="role">Dry reforming of methane</p>
+                    <p>Compared surface and bulk behavior of nickel catalysts that help convert CO<sub>2</sub> and methane into liquid hydrocarbon fuels, using temperature programmed reduction and X-ray diffraction.</p>
+                </div>
+            </article>
+        </section>
+
+        <section id="social-impact" class="impact">
+            <h2>Social Impact</h2>
+            <div class="impact-grid">
+                <article>
+                    <h3><a href="https://youthcorps.nyc.gov.sg" target="_blank" rel="noopener">Youth Corps Singapore</a></h3>
+                    <p class="role">Volunteer Coordinator, 2026</p>
+                    <p>Helped coordinate Happy Hour with Seniors sessions and volunteered as a befriender across Singapore, as part of the Youth Corps Leaders Programme.</p>
+                </article>
+                <article>
+                    <h3><a href="https://einhorn.cornell.edu/opportunity/big-red-buddies" target="_blank" rel="noopener">Big Red Buddies</a></h3>
+                    <p class="role">Member, 2026 to present</p>
+                    <p>Volunteer in a Head Start classroom, joining small groups, meals and play, and giving children one-on-one attention as they build social and emotional skills.</p>
+                </article>
+                <article>
+                    <h3>Engineers Without Borders, Cornell</h3>
+                    <p class="role">External Communications Officer, 2025 to present</p>
+                    <p>Rewrote a bilingual operations and maintenance guide for a sanitation project in Bolivia, researched local suppliers and odor control, and helped run recruitment.</p>
+                </article>
+                <article>
+                    <h3>Singapore Students Association</h3>
+                    <p class="role">Co-President, 2025 to present</p>
+                    <p>Welcome incoming students from Singapore with a send-off event, a picnic on the Slope and a guide to starting at Cornell.</p>
+                </article>
+                <article>
+                    <h3><a href="https://www.houstonfoodbank.org" target="_blank" rel="noopener">Houston Food Bank</a></h3>
+                    <p class="role">Student Hero Volunteer, 2021 to 2023</p>
+                    <p>Led volunteer projects and trained new volunteers. Received the President's Volunteer Service Award (Gold).</p>
+                </article>
+                <article>
+                    <h3><a href="https://www.habitat.org" target="_blank" rel="noopener">Habitat for Humanity</a></h3>
+                    <p class="role">Leadership Team, 2020 to 2023</p>
+                    <p>Helped build homes for families in need and co-led the chapter's fundraising campaigns.</p>
+                </article>
+                <article>
+                    <h3><a href="https://www.activeminds.org" target="_blank" rel="noopener">Active Minds</a></h3>
+                    <p class="role">Ambassador and Coordinator, 2020 to 2023</p>
+                    <p>Planned mental health campaigns, including World Kindness Day and Stress Less Week, and taught students Validate-Appreciate-Refer.</p>
+                </article>
+                <article>
+                    <h3><a href="https://www.rotary.org/en" target="_blank" rel="noopener">Interact Club</a></h3>
+                    <p class="role">Member, 2020 to 2023</p>
+                    <p>Volunteered at the Dragon Boat Festival, Woodlands Waterway Arts Festival, Safety Expo and Canstruction.</p>
+                </article>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- About -->
-    <section id="about" class="section">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">01. About</span>
-                <h2 class="section-title">Who Am I</h2>
-            </div>
-            <div class="about-grid">
-                <div class="about-image reveal-left">
-                    <div class="avatar-wrapper">
-                        <div class="avatar-placeholder">
-                            <img
-                                src = "Medhansh_Headshot.jpg"
-                                alt="Medhansh Bhagchandani"
-                                class="avatar-photo"
-                                onerror="this.style.display='none'; this.parentElement.querySelector('.avatar-svg').style.display='flex';"
-                            >
-                            <!-- Shown only when headshot.jpg is missing -->
-                            <svg class="avatar-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:none">
-                                <circle cx="50" cy="36" r="22" fill="currentColor" opacity="0.4"/>
-                                <ellipse cx="50" cy="88" rx="38" ry="26" fill="currentColor" opacity="0.4"/>
-                            </svg>
-                        </div>
-                        <div class="avatar-glow"></div>
-                    </div>
-                    <div class="about-stats about-stats--two">
-                        <div class="stat">
-                            <span class="stat-number">20</span>
-                            <span class="stat-label">Years Old</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">4+</span>
-                            <span class="stat-label">Research Roles</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">2029</span>
-                            <span class="stat-label">Expected Grad</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="about-text reveal-right">
-                    <p>Hello! I'm Medhansh Bhagchandani, a Chemical Engineering student at <strong>Cornell University</strong> (Class of 2029). I care deeply about engineering solutions that address real-world challenges in energy and sustainability.</p>
-                    <p>Before Cornell, I served two years as a <strong>Group Leader with the Singapore Police Force</strong>, safeguarding millions of daily commuters, training officer cohorts, and leading operations at national events — an experience that shaped my approach to high-stakes leadership.</p>
-                    <p>Across research and project roles — at the UNC Water Institute, University of Houston, CISTAR, and Cornell's <strong>Engineers Without Borders</strong> international project team — I've worked on everything from systematic reviews of global water quality to catalytic dry reforming of methane and sustainable engineering in underserved communities. Outside the lab, you'll find me on long runs, reading about policy, or exploring new cities.</p>
-                    <div class="about-tags">
-                        <span class="tag">Chemical Engineering</span>
-                        <span class="tag">Energy &amp; Sustainability</span>
-                        <span class="tag">Research</span>
-                        <span class="tag">Leadership</span>
-                        <span class="tag">Policy</span>
-                    </div>
-                    <a href="#contact" class="btn btn-primary">Get In Touch</a>
-                </div>
-            </div>
-        </div>
-    </section>
+        <section id="contact" class="contact">
+            <h2>Contact</h2>
+            <p>Interested in research, opportunities, or just want to connect? I'd love to hear from you.</p>
+            <a class="email" href="mailto:mb2765@cornell.edu">mb2765@cornell.edu</a>
+        </section>
 
-    <!-- Skills -->
-    <section id="skills" class="section section-alt">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">02. Skills</span>
-                <h2 class="section-title">What I Work With</h2>
-            </div>
-            <div class="skills-grid reveal">
-                <div class="skills-col">
-                    <h3 class="skills-category">Leadership &amp; Management</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Team Leadership</span>
-                        <span class="skill-tag">Project Management</span>
-                        <span class="skill-tag">Operations Planning</span>
-                        <span class="skill-tag">Communication</span>
-                        <span class="skill-tag">Risk Management</span>
-                        <span class="skill-tag">Conflict Resolution</span>
-                        <span class="skill-tag">Event Coordination</span>
-                        <span class="skill-tag">Fundraising</span>
-                    </div>
-                </div>
-                <div class="skills-col">
-                    <h3 class="skills-category">Research &amp; Technical</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Research Methods</span>
-                        <span class="skill-tag">Data Analysis</span>
-                        <span class="skill-tag">Chemical Engineering</span>
-                        <span class="skill-tag">Lab Techniques</span>
-                        <span class="skill-tag">AutoCAD</span>
-                        <span class="skill-tag">Python</span>
-                        <span class="skill-tag">Excel</span>
-                    </div>
-                </div>
-            </div>
-            <div class="tech-icons reveal">
-                <div class="tech-icon">Research</div>
-                <div class="tech-icon">Data Analysis</div>
-                <div class="tech-icon">Leadership</div>
-                <div class="tech-icon">ChemEng</div>
-                <div class="tech-icon">AutoCAD</div>
-                <div class="tech-icon">Python</div>
-                <div class="tech-icon">Excel</div>
-                <div class="tech-icon">Lab Tech</div>
-                <div class="tech-icon">Policy</div>
-            </div>
-        </div>
-    </section>
+    </main>
 
-    <!-- Projects -->
-    <section id="projects" class="section">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">03. Experience</span>
-                <h2 class="section-title">Where I've Worked</h2>
-            </div>
-            <div class="projects-grid">
-
-                <!-- SPF -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--violet"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.spf.gov.sg" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Aug 2023 – Aug 2025</span>
-                            <span class="project-type">Leadership</span>
-                        </div>
-                        <h3 class="project-title">Group Leader — Singapore Police Force</h3>
-                        <p class="project-desc">Led a patrol group of 3–4 officers safeguarding Singapore's land transport network. Deployed at major national events (National Day Parade, General Election). Trained 4 intakes of fresh officers and managed Base Operations Support for 40 personnel.</p>
-                        <div class="project-tech">
-                            <span>Operations</span><span>Team Training</span><span>Crisis Response</span><span>National Service</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Water Institute UNC -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--cyan"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://waterinstitute.unc.edu" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                                <a href="https://www.researchgate.net/publication/392829953_Lead_Pb_contamination_in_drinking_water_in_low-_and_middle-income_countries_a_systematic_review_and_meta-analysis" target="_blank" rel="noopener" class="project-link project-link--ghost">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                                    Full Paper
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Jun – Jul 2023</span>
-                            <span class="project-type">Research</span>
-                        </div>
-                        <h3 class="project-title">Lead Contamination Study — Water Institute, UNC</h3>
-                        <p class="project-desc">Screened over 20,000 studies for a systematic review on water quality in LMICs. Key finding: 1 in 5 water samples exceed WHO lead thresholds. Collaborated bi-weekly with a 90-member global research team and extracted data from full-text journal articles.</p>
-                        <div class="project-tech">
-                            <span>Systematic Review</span><span>Data Analysis</span><span>Public Health</span><span>WHO Standards</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Rimer Group Zeolite -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--pink"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.rimergroup.com" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Jun – Jul 2023</span>
-                            <span class="project-type">Chemistry</span>
-                        </div>
-                        <h3 class="project-title">Zeolite Precursor Analysis — Rimer Group, UH</h3>
-                        <p class="project-desc">Investigated properties of zeolite precursors and characterized crystallization processes using XRD and additional techniques. Analyzed structure, purity, and phase development across multiple zeolite samples to support ongoing lab research.</p>
-                        <div class="project-tech">
-                            <span>Zeolite</span><span>XRD</span><span>Crystallization</span><span>Materials Science</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CISTAR DRM -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--violet"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://cistar.us" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Jun – Jul 2022</span>
-                            <span class="project-type">Engineering</span>
-                        </div>
-                        <h3 class="project-title">Dry Reforming of Methane — CISTAR Young Scholars</h3>
-                        <p class="project-desc">Researched nickel catalyst behavior (surface vs. bulk) in Dry Reforming of Methane to evaluate CO&#8322; and CH&#8324; conversion into liquid hydrocarbon fuels. Applied Temperature Programmed Reduction and X-Ray Diffraction to characterize catalyst performance.</p>
-                        <div class="project-tech">
-                            <span>Catalysis</span><span>DRM</span><span>TPR</span><span>Carbon Reduction</span>
-                        </div>
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Social Impact -->
-    <section id="social-impact" class="section section-alt">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">04. Social Impact</span>
-                <h2 class="section-title">Giving Back</h2>
-            </div>
-            <div class="projects-grid">
-
-                <!-- Houston Food Bank -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--amber"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.houstonfoodbank.org" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Jun 2021 – Jul 2023</span>
-                            <span class="project-type">Volunteer</span>
-                        </div>
-                        <h3 class="project-title">Student Hero Volunteer — Houston Food Bank</h3>
-                        <p class="project-desc">Led volunteer projects and trained incoming volunteers at one of the largest food banks in the US. Recognized with the <strong>President's Volunteer Service Award (Gold)</strong> for sustained and impactful community contributions.</p>
-                        <div class="project-tech">
-                            <span>Community</span><span>Volunteer Training</span><span>PVSA Gold</span><span>Leadership</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Habitat for Humanity -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--green"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.habitat.org" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Sep 2020 – May 2023</span>
-                            <span class="project-type">Leadership</span>
-                        </div>
-                        <h3 class="project-title">Leadership Team — Habitat for Humanity</h3>
-                        <p class="project-desc">Part of the leadership team that constructed the chapter's 22nd and 23rd homes for families in need. Co-led fundraising campaigns raising <strong>$30,000/year</strong> to sustain build operations and expand the chapter's reach.</p>
-                        <div class="project-tech">
-                            <span>Construction</span><span>Fundraising</span><span>Community</span><span>Leadership</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Active Minds -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--violet"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.activeminds.org" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Sep 2020 – May 2023</span>
-                            <span class="project-type">Mental Health</span>
-                        </div>
-                        <h3 class="project-title">Ambassador & Coordinator — Active Minds</h3>
-                        <p class="project-desc">Served as Ambassador to the national Active Minds organization and Participation Coordinator, planning mental health awareness activities as a core board member. Organized World Kindness Day and Stress Less Week campaigns, and presented <strong>Validate-Appreciate-Refer (VAR)</strong> workshop learnings to students.</p>
-                        <div class="project-tech">
-                            <span>Mental Health</span><span>Event Planning</span><span>VAR Training</span><span>Peer Support</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Interact Club -->
-                <div class="project-card">
-                    <div class="project-image">
-                        <div class="project-placeholder project-placeholder--pink"></div>
-                        <div class="project-overlay">
-                            <div class="project-links">
-                                <a href="https://www.rotary.org/en" target="_blank" rel="noopener" class="project-link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    Learn More
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-num">Sep 2020 – May 2023</span>
-                            <span class="project-type">Service</span>
-                        </div>
-                        <h3 class="project-title">Member — Interact Club</h3>
-                        <p class="project-desc">Participated in multiple community service events including the Dragon Boat Festival, Woodlands Waterway Arts Festival, Safety Expo, and Canstruction — collectively contributing hundreds of volunteer hours to the local community.</p>
-                        <div class="project-tech">
-                            <span>Community Service</span><span>Dragon Boat</span><span>Canstruction</span><span>Outreach</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="section">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">05. Contact</span>
-                <h2 class="section-title">Get In Touch</h2>
-                <p class="section-desc">Interested in research collaboration, opportunities, or just want to connect? I'd love to hear from you.</p>
-            </div>
-            <div class="contact-grid">
-                <div class="contact-info reveal-left">
-                    <div class="contact-card">
-                        <div class="contact-icon">&#9993;</div>
-                        <div>
-                            <h4>Email</h4>
-                            <a href="mailto:mb2765@cornell.edu">mb2765@cornell.edu</a>
-                        </div>
-                    </div>
-                    <div class="contact-card">
-                        <div class="contact-icon">&#128188;</div>
-                        <div>
-                            <h4>LinkedIn</h4>
-                            <a href="https://linkedin.com/in/medhansh/" target="_blank" rel="noopener">linkedin.com/in/medhansh/</a>
-                        </div>
-                    </div>
-                    <div class="contact-card">
-                        <div class="contact-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                        </div>
-                        <div>
-                            <h4>GitHub</h4>
-                            <a href="https://github.com/m3dh4n5h" target="_blank" rel="noopener">github.com/m3dh4n5h</a>
-                        </div>
-                    </div>
-                </div>
-                <form class="contact-form reveal-right" id="contactForm" novalidate>
-                    <div class="form-group">
-                        <label for="name">Name</label>
-                        <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name">
-                        <span class="field-error" id="nameError"></span>
-                    </div>
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="email">
-                        <span class="field-error" id="emailError"></span>
-                    </div>
-                    <div class="form-group">
-                        <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject" placeholder="What's this about?">
-                        <span class="field-error" id="subjectError"></span>
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="5" placeholder="Tell me what's on your mind..."></textarea>
-                        <span class="field-error" id="messageError"></span>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-full">
-                        <span class="btn-text">Send Message</span>
-                        <span class="btn-loading" hidden>Sending...</span>
-                    </button>
-                    <div class="form-success" id="formSuccess" hidden>
-                        Message sent! I'll get back to you soon.
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
     <footer>
-        <div class="container">
-            <div class="footer-content">
-                <a href="#hero" class="footer-logo">M<span>.</span></a>
-                <p class="footer-text">Crafted with care &amp; coffee</p>
-                <div class="footer-links">
-                    <a href="#about">About</a>
-                    <a href="#projects">Projects</a>
-                    <a href="#contact">Contact</a>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Medhansh Bhagchandani. All rights reserved.</p>
-            </div>
-        </div>
+        <p>&copy; 2026 Medhansh Bhagchandani</p>
+        <p class="footer-links">
+            <a href="https://linkedin.com/in/medhansh/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/m3dh4n5h" target="_blank" rel="noopener">GitHub</a>
+        </p>
     </footer>
-
-    <!-- Back to Top -->
-    <button class="back-to-top" id="backToTop" aria-label="Back to top">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
-    </button>
-
-    <script src="script.js?v=5" defer></script>
 </body>
 </html>
