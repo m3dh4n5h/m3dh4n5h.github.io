@@ -8,17 +8,20 @@
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="assets/fonts/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=10">
-    <script src="script.js?v=10" defer></script>
+    <link rel="stylesheet" href="styles.css?v=11">
+    <script>document.documentElement.classList.add("js")</script>
+    <script src="script.js?v=11" defer></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="site-header">
-        <a class="wordmark" href="#hero">Medhansh</a>
-        <nav aria-label="Main">
+        <a class="wordmark" href="#hero">Medhansh Bhagchandani</a>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+        <nav id="nav" aria-label="Main">
             <a href="#about">About</a>
             <a href="#projects">Experience</a>
+            <a href="#leadership">Leadership</a>
             <a href="#social-impact">Social Impact</a>
             <a href="#contact">Contact</a>
         </nav>
@@ -27,24 +30,22 @@
     <main id="main">
 
         <section id="hero" class="hero">
+            <canvas class="engraving" role="img" aria-label="Portrait of Medhansh Bhagchandani drawn in flowing horizontal lines"></canvas>
             <div class="hero-text">
-                <h1>Medhansh Bhagchandani</h1>
+                <h1>Medhansh <br>Bhagchandani</h1>
                 <p>Operations Research and Engineering student at Cornell University, interested in energy, water and sustainability.</p>
                 <a class="button" href="mailto:mb2765@cornell.edu">Email me</a>
             </div>
-            <img class="hero-photo"
-                 src="assets/headshot-1040.jpg"
-                 srcset="assets/headshot-640.jpg 640w, assets/headshot-1040.jpg 1040w"
-                 sizes="(max-width: 800px) 224px, 320px"
-                 width="1040" height="1300" fetchpriority="high"
-                 alt="Medhansh Bhagchandani, smiling, in a dark suit and tie">
         </section>
 
-        <canvas class="water" aria-hidden="true"></canvas>
-
-        <section id="about" class="about">
+        <section id="about" class="split">
             <h2>About</h2>
             <div class="about-text">
+                <img class="photo"
+                     src="assets/headshot-640.jpg"
+                     srcset="assets/headshot-640.jpg 640w, assets/headshot-1040.jpg 1040w"
+                     sizes="224px" width="640" height="800" loading="lazy"
+                     alt="Medhansh Bhagchandani, smiling, in a dark suit and tie">
                 <p class="lead">I care about engineering that solves real problems in energy and sustainability.</p>
                 <p>I study Operations Research and Engineering at Cornell, where I also teach a programming lab and work on the Engineers Without Borders project team. I have also run field trials with robots in Singapore and researched drinking water and catalysts.</p>
                 <p>In Singapore I led a police patrol group, trained new officers and worked national events, which shaped how I lead when the stakes are high. Away from work, I'm usually on a long run, reading about policy or exploring a new city.</p>
@@ -66,66 +67,96 @@
             </div>
         </section>
 
-        <section id="projects" class="experience">
+        <section id="projects" class="split">
             <h2>Experience</h2>
-
-            <article>
-                <p class="when">Aug 2026 to present</p>
-                <div>
+            <div class="entries">
+                <article>
                     <h3><a href="https://bowers.cornell.edu" target="_blank" rel="noopener">Cornell Bowers CIS</a></h3>
-                    <p class="role">Teaching Assistant, CS 1110</p>
-                    <p>Teach a weekly lab section of Cornell's introductory programming course, give written feedback on assignments, and work through errors with students one-on-one in lab and consulting hours.</p>
-                </div>
-            </article>
-
-            <article>
-                <p class="when">May to Aug 2026</p>
-                <div>
+                    <p class="meta"><span class="role">Teaching Assistant, CS 1110</span> <span class="when">Aug 2026 to present</span></p>
+                    <ul>
+                        <li>Instructed a weekly lab section of Cornell's introductory computer science course</li>
+                        <li>Graded assignments and provided individual written feedback to help students improve across the course</li>
+                        <li>Assisted students one-on-one in lab and consulting hours, walking them through their errors</li>
+                    </ul>
+                </article>
+                <article>
                     <h3><a href="https://www.dsta.gov.sg" target="_blank" rel="noopener">Defence Science and Technology Agency</a></h3>
-                    <p class="role">Robotics Intern, Singapore</p>
-                    <p>Supported the drone show at the National Day Parade and ran a multi-robot field trial for a cross-agency collaboration. Built a logistics app to track assets, and trained an object detection model on a custom-labeled dataset.</p>
-                </div>
-            </article>
-
-            <article>
-                <p class="when">Aug 2023 to Aug 2025</p>
-                <div>
+                    <p class="meta"><span class="role">Robotics (UGV/UAV) Intern, Singapore</span> <span class="when">May 2026 to Aug 2026</span></p>
+                    <ul>
+                        <li>Supported the drone show at the National Day Parade</li>
+                        <li>Scoped a robotics response for a cross-agency collaboration and ran a multi-robot field trial in live conditions</li>
+                        <li>Built a logistics app to track assets end to end and a UAS market survey catalog to support procurement</li>
+                        <li>Trained and tuned a convolutional object detection model on a custom-labeled image dataset</li>
+                    </ul>
+                </article>
+                <article>
                     <h3><a href="https://www.spf.gov.sg" target="_blank" rel="noopener">Singapore Police Force</a></h3>
-                    <p class="role">Group Leader</p>
-                    <p>Led a patrol group protecting Singapore's land transport network, including deployments at the National Day Parade and General Election. Trained new officers and planned deployments in base operations support. Received the Commander's Award for Outstanding Performance.</p>
-                </div>
-            </article>
-
-            <article>
-                <p class="when">Jun to Jul 2023</p>
-                <div>
-                    <h3><a href="https://waterinstitute.unc.edu" target="_blank" rel="noopener">Water Institute, UNC</a></h3>
-                    <p class="role">Research Assistant</p>
-                    <p>Worked with a global research team on a systematic review of lead in drinking water across low- and middle-income countries, screening studies and extracting data from journal articles.</p>
+                    <p class="meta"><span class="role">Group Leader</span> <span class="when">Aug 2023 to Aug 2025</span></p>
+                    <ul>
+                        <li>Led a patrol group securing Singapore's land transport network during National Service</li>
+                        <li>Responded to time-critical incidents and deployed for the National Day Parade and General Election</li>
+                        <li>Drove deployment and operational planning in Base Operations Support</li>
+                        <li>Trained and evaluated intakes of new officers</li>
+                        <li>Received the Commander's Award for Outstanding Performance</li>
+                    </ul>
+                </article>
+                <article>
+                    <h3><a href="https://waterinstitute.unc.edu" target="_blank" rel="noopener">The Water Institute at UNC</a></h3>
+                    <p class="meta"><span class="role">Research Assistant</span> <span class="when">Jun 2023 to Jul 2023</span></p>
+                    <ul>
+                        <li>Screened journal literature for a systematic review of lead in drinking water across low- and middle-income countries</li>
+                        <li>Reviewed full-text articles and extracted study data</li>
+                        <li>Met regularly with the research team to discuss progress on the review</li>
+                    </ul>
                     <a href="https://www.researchgate.net/publication/392829953_Lead_Pb_contamination_in_drinking_water_in_low-_and_middle-income_countries_a_systematic_review_and_meta-analysis" target="_blank" rel="noopener">Read the paper</a>
-                </div>
-            </article>
-
-            <article>
-                <p class="when">Jun to Jul 2023</p>
-                <div>
+                </article>
+                <article>
                     <h3><a href="https://www.rimergroup.com" target="_blank" rel="noopener">Rimer Group, University of Houston</a></h3>
-                    <p class="role">Research Assistant</p>
-                    <p>Studied the properties of zeolite precursors and how they crystallize, using X-ray diffraction and other techniques to analyze structure, purity and phase development across samples.</p>
-                </div>
-            </article>
-
-            <article>
-                <p class="when">Jun to Jul 2022</p>
-                <div>
+                    <p class="meta"><span class="role">Research Assistant</span> <span class="when">Jun 2023 to Jul 2023</span></p>
+                    <ul>
+                        <li>Researched the properties of zeolites, with a focus on zeolite precursors</li>
+                        <li>Analyzed how zeolites crystallized from different precursors</li>
+                        <li>Used characterization techniques to evaluate structure, purity and phase development</li>
+                    </ul>
+                </article>
+                <article>
                     <h3><a href="https://cistar.us" target="_blank" rel="noopener">CISTAR Young Scholars</a></h3>
-                    <p class="role">Dry reforming of methane</p>
-                    <p>Compared surface and bulk behavior of nickel catalysts that help convert CO<sub>2</sub> and methane into liquid hydrocarbon fuels, using temperature programmed reduction and X-ray diffraction.</p>
-                </div>
-            </article>
+                    <p class="meta"><span class="role">Dry reforming of methane</span> <span class="when">Jun 2022 to Jul 2022</span></p>
+                    <ul>
+                        <li>Compared surface and bulk behavior of nickel catalysts that help convert CO<sub>2</sub> and methane into liquid fuels</li>
+                        <li>Analyzed samples with temperature programmed reduction and X-ray diffraction</li>
+                    </ul>
+                </article>
+            </div>
         </section>
 
-        <section id="social-impact" class="impact">
+        <section id="leadership" class="split">
+            <h2>Leadership</h2>
+            <div class="entries">
+                <article>
+                    <h3>Singapore Students Association</h3>
+                    <p class="meta"><span class="role">Co-President, Cornell University</span> <span class="when">Aug 2025 to present</span></p>
+                    <ul>
+                        <li>Collaborated with Cornell Club of Singapore alumni to host a send-off event for incoming students</li>
+                        <li>Planned a welcome picnic on the Slope to connect freshmen with returning members</li>
+                        <li>Contributed to a guide for all incoming students</li>
+                        <li>Consolidated member data on career interests and mentorship preferences</li>
+                    </ul>
+                </article>
+                <article>
+                    <h3>Engineers Without Borders</h3>
+                    <p class="meta"><span class="role">External Communications Officer and International Subteam Member, Cornell University</span> <span class="when">Nov 2025 to present</span></p>
+                    <ul>
+                        <li>Rewrote a bilingual Water Committee operations and maintenance guide for a sanitation project in Bolivia</li>
+                        <li>Researched septic tank suppliers, installation timelines, odor control and local plants in Tarija</li>
+                        <li>Coordinated and led recruitment interviews</li>
+                        <li>Revamped the team website to highlight members, projects and subteams</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="social-impact" class="split">
             <h2>Social Impact</h2>
             <div class="impact-grid">
                 <article>
@@ -136,17 +167,7 @@
                 <article>
                     <h3><a href="https://einhorn.cornell.edu/opportunity/big-red-buddies" target="_blank" rel="noopener">Big Red Buddies</a></h3>
                     <p class="role">Member, 2026 to present</p>
-                    <p>Volunteer in a Head Start classroom, joining small groups, meals and play, and giving children one-on-one attention as they build social and emotional skills.</p>
-                </article>
-                <article>
-                    <h3>Engineers Without Borders, Cornell</h3>
-                    <p class="role">External Communications Officer, 2025 to present</p>
-                    <p>Rewrote a bilingual operations and maintenance guide for a sanitation project in Bolivia, researched local suppliers and odor control, and helped run recruitment.</p>
-                </article>
-                <article>
-                    <h3>Singapore Students Association</h3>
-                    <p class="role">Co-President, 2025 to present</p>
-                    <p>Welcome incoming students from Singapore with a send-off event, a picnic on the Slope and a guide to starting at Cornell.</p>
+                    <p>Volunteered in a Head Start classroom, joining small groups, meals and play, and gave children one-on-one attention as they built social and emotional skills.</p>
                 </article>
                 <article>
                     <h3><a href="https://www.houstonfoodbank.org" target="_blank" rel="noopener">Houston Food Bank</a></h3>
