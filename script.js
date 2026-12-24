@@ -159,6 +159,94 @@ function decode(letters, duration, redact = false) {
   })(start);
 }
 
+// Find every line of text in a block: its words, position and style.
+function linesOf(block) {
+  const box = block.getBoundingClientRect();
+  const lines = [];
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    let line = null, last = 0;
+    // Lines can also break after a hyphen, so hyphenated words are measured in parts.
+    for (const { 0: word, index } of node.data.matchAll(/[^\s-]*-+|[^\s-]+/g)) {
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const at = range.getClientRects()[0];
+      if (!at) continue;
+      const gap = index > last ? ' ' : '';
+      last = index + word.length;
+      if (line && Math.abs(at.top - box.top - line.top) < 2) line.text += gap + word;
+      else {
+        line = { text: word, top: at.top - box.top, left: at.left - box.left, height: at.height, style: getComputedStyle(node.parentElement) };
+        lines.push(line);
+      }
+    }
+  }
+  return lines.sort((a, b) => a.top - b.top);
+}
+
+// Unscramble a whole block: symbols type in line by line, then turn into the text.
+// It is painted on a canvas over the block, so the browser lays nothing out.
+function unscramble(block) {
+  const layer = document.createElement('canvas');
+  const pen = layer.getContext('2d');
+  const scale = Math.min(devicePixelRatio, 2);
+  const spare = 12;
+  const width = block.clientWidth + spare, height = block.clientHeight + spare;
+  layer.className = 'cipher';
+  layer.ariaHidden = 'true';
+  layer.width = width * scale;
+  layer.height = height * scale;
+  layer.style.width = `${width}px`;
+  layer.style.height = `${height}px`;
+  pen.scale(scale, scale);
+
+  const signal = getComputedStyle(document.documentElement).getPropertyValue('--signal');
+  const lines = linesOf(block).map(({ text, top, left, style }) => {
+    const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const spacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    pen.font = font;
+    pen.letterSpacing = spacing;
+    return { text, left, font, spacing, color: style.color, base: top + pen.measureText(text).fontBoundingBoxAscent };
+  });
+  block.append(layer);
+
+  const start = performance.now();
+  let tick = -1;
+  (function step(now) {
+    const progress = clamp((now - start) / 1500);
+    const turn = Math.floor((now - start) / 80);
+    if (turn !== tick) {
+      tick = turn;
+      pen.clearRect(0, 0, width, height);
+      lines.forEach(({ text, left, font, spacing, color, base }, i) => {
+        // Each line runs over 60% of the time, starting a little after the last.
+        const p = clamp((progress - i / lines.length * 0.4) / 0.6);
+        const typed = Math.round(text.length * clamp(p / 0.45));
+        const solved = Math.round(text.length * clamp((p - 0.3) / 0.6));
+        const settled = p === 1 ? text.length : Math.max(0, solved - 5);
+        const noise = text.slice(solved, typed)
+          .replace(/\S/g, () => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+        pen.font = font;
+        pen.letterSpacing = spacing;
+        let x = left;
+        [[text.slice(0, settled), color], [text.slice(settled, solved), signal], [noise, color]].forEach(([part, ink]) => {
+          if (!part) return;
+          pen.fillStyle = ink;
+          pen.fillText(part, x, base);
+          x += pen.measureText(part).width;
+        });
+      });
+    }
+    if (progress < 1) requestAnimationFrame(step);
+    else {
+      block.classList.remove('veiled');
+      layer.remove();
+    }
+  })(start);
+}
+
 const intro = document.querySelector('.hero-text');
 const lead = document.querySelector('.lead');
 
@@ -172,23 +260,34 @@ if (!still.matches) {
     decode(headings.get(heading), 1200, true);
   }, heading => { heading.style.opacity = 0; });
 
-  // The line under each entry's name decodes along with it. Touch screens skip
-  // this, which keeps scrolling smooth.
-  const roles = new Map();
-  if (hasMouse) document.querySelectorAll('.role').forEach(role => roles.set(role, splitLetters(role)));
-
-  // Entry names are uncovered from left to right, which keeps their link underline.
-  onView(document.querySelectorAll('h3'), 5, title => {
-    if (title.style.opacity !== '0') return;
-    title.style.opacity = '';
-    title.animate(
-      { clipPath: ['inset(-10% 100% -20% 0)', 'inset(-10% 0 -20% 0)'] },
-      { duration: 900, easing: EASE }
-    );
-    const entry = title.closest('article');
-    entry.classList.add('seen');
-    if (hasMouse) decode(roles.get(entry.querySelector('.role')), 900);
-  }, title => { title.style.opacity = 0; });
+  if (hasMouse) {
+    // Entry names are uncovered from left to right, which keeps their link
+    // underline, while the line under them decodes.
+    const roles = new Map();
+    document.querySelectorAll('.role').forEach(role => roles.set(role, splitLetters(role)));
+    onView(document.querySelectorAll('h3'), 5, title => {
+      if (title.style.opacity !== '0') return;
+      title.style.opacity = '';
+      title.animate(
+        { clipPath: ['inset(-10% 100% -20% 0)', 'inset(-10% 0 -20% 0)'] },
+        { duration: 900, easing: EASE }
+      );
+      const entry = title.closest('article');
+      entry.classList.add('seen');
+      decode(roles.get(entry.querySelector('.role')), 900);
+    }, title => { title.style.opacity = 0; });
+  } else {
+    // Touch screens: each entry appears out of nothing, once, as one block.
+    const entries = document.querySelectorAll('.entries article, .impact-grid article');
+    entries.forEach(entry => entry.classList.add('veiled'));
+    const arriving = new IntersectionObserver(seen => seen.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      arriving.unobserve(target);
+      target.classList.add('seen');
+      unscramble(target);
+    }), { rootMargin: '0px 0px -12% 0px' });
+    entries.forEach(entry => arriving.observe(entry));
+  }
 
   // Menu links decode under the mouse, and as the phone menu opens.
   const labels = [...links.values()].map(link => splitLetters(link.firstElementChild));
