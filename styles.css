@@ -307,16 +307,54 @@ h1 {
 .word { display: inline-block; white-space: nowrap; }
 .word span { display: inline-block; text-align: center; }
 
-/* The bar that runs across the top while the page opens */
-.load-bar {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 3;
-    height: 3px;
+/* A letter still under its redaction bar, and one that has just been solved */
+.redacted { position: relative; color: transparent; }
+.redacted::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 0.31em) -1px auto 0;
+    height: 0.62em;
+    background: var(--text);
+}
+.solved { color: var(--signal); }
+
+/* Crosshair that finds the sun, then follows the mouse */
+.cross-x, .cross-y {
+    position: absolute;
+    top: 0;
+    left: 0;
     background: var(--signal);
-    transform-origin: left;
+    opacity: 0;
     pointer-events: none;
 }
+.cross-x { width: 100%; height: 1px; }
+.cross-y { width: 1px; height: 100%; }
+
+/* Range ring around the sun */
+.ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.ring * { vector-effect: non-scaling-stroke; }
+.ring .ticks { stroke-width: 5px; stroke-dasharray: 0.35 4.65; }
+.ring path { stroke: var(--signal); stroke-width: 1.5px; }
+
+/* Line that sweeps down whatever the corner marks lock onto */
+.scan {
+    position: absolute;
+    height: 1px;
+    background: var(--signal);
+    box-shadow: 0 0 12px var(--signal);
+    opacity: 0;
+    pointer-events: none;
+}
+
 .sr {
     position: absolute;
     width: 1px;
@@ -414,7 +452,7 @@ footer {
         letter-spacing: -0.015em;
     }
     .js nav a[aria-current] { color: var(--text); }
-    .js nav a span { display: block; }
+    .js nav a > span { display: block; }
     .nav-line { display: none; }
     html:not(.js) nav { gap: 1rem; overflow-x: auto; }
 
@@ -434,6 +472,8 @@ footer {
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
 
+    .cross-x, .cross-y { transition: transform 180ms ease-out, opacity 400ms ease; }
+    .ring { transition: opacity 400ms ease; }
     .lock { transition: transform 600ms var(--ease-out), opacity 300ms ease; }
     .nav-line { transition: transform 350ms var(--ease-out), opacity 150ms ease; }
     .roll span { transition: transform 350ms var(--ease-out); }
@@ -455,11 +495,11 @@ footer {
     /* The menu drops like a curtain, then its links rise one by one. */
     .js nav { transition: clip-path 300ms var(--ease-out), visibility 300ms; }
     .js .menu-open nav { transition-duration: 550ms; }
-    .js nav a span { transform: translateY(110%); transition: transform 200ms ease; }
-    .js .menu-open nav a span { transform: none; transition: transform 650ms var(--ease-out); }
-    .js .menu-open nav a:nth-of-type(1) span { transition-delay: 120ms; }
-    .js .menu-open nav a:nth-of-type(2) span { transition-delay: 165ms; }
-    .js .menu-open nav a:nth-of-type(3) span { transition-delay: 210ms; }
-    .js .menu-open nav a:nth-of-type(4) span { transition-delay: 255ms; }
-    .js .menu-open nav a:nth-of-type(5) span { transition-delay: 300ms; }
+    .js nav a > span { transform: translateY(110%); transition: transform 200ms ease; }
+    .js .menu-open nav a > span { transform: none; transition: transform 650ms var(--ease-out); }
+    .js .menu-open nav a:nth-of-type(1) > span { transition-delay: 120ms; }
+    .js .menu-open nav a:nth-of-type(2) > span { transition-delay: 165ms; }
+    .js .menu-open nav a:nth-of-type(3) > span { transition-delay: 210ms; }
+    .js .menu-open nav a:nth-of-type(4) > span { transition-delay: 255ms; }
+    .js .menu-open nav a:nth-of-type(5) > span { transition-delay: 300ms; }
 }
