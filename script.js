@@ -1,5 +1,5 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const clamp = value => Math.min(1, Math.max(0, value));
 
 /* Nav */
@@ -73,16 +73,15 @@ matchMedia('(min-width: 901px)').addEventListener('change', () => {
 
 /* Entrances */
 
-// Run a callback once, when an element first scrolls into view.
-function onArrival(elements, callback) {
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      observer.unobserve(target);
-      callback(target);
-    }
-  }, { rootMargin: '0px 0px -12% 0px' });
-  elements.forEach(element => observer.observe(element));
+// Play a title each time it scrolls into view, and reset it once it has left.
+function onView(elements, margin, enter, leave) {
+  const entering = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) enter(entry.target);
+  }), { rootMargin: `0px 0px -${margin}% 0px` });
+  const leaving = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) leave(entry.target);
+  }));
+  elements.forEach(element => { entering.observe(element); leaving.observe(element); });
 }
 
 // Split a heading into letters, keeping one plain copy for screen readers.
@@ -109,12 +108,12 @@ function splitLetters(heading) {
   return [...visual.querySelectorAll('.word span')];
 }
 
-function rise(letters, delay = 0, stagger = 22) {
+function rise(letters, delay = 0) {
   letters.forEach((letter, i) => {
     letter.style.transform = '';
     letter.animate(
       { transform: ['translateY(115%)', 'none'] },
-      { duration: 900, delay: delay + i * stagger, easing: EASE, fill: 'backwards' }
+      { duration: 1100, delay: delay + i * 40, easing: EASE, fill: 'backwards' }
     );
   });
 }
@@ -123,20 +122,34 @@ const intro = document.querySelector('.hero-text');
 const lead = document.querySelector('.lead');
 
 if (!still.matches) {
-  rise(splitLetters(intro.querySelector('h1')), 100, 28);
+  rise(splitLetters(intro.querySelector('h1')), 150);
   intro.querySelectorAll('p, .button').forEach((element, i) => element.animate(
     { opacity: [0, 1], transform: ['translateY(14px)', 'none'] },
-    { duration: 800, delay: 650 + i * 100, easing: EASE, fill: 'backwards' }
+    { duration: 800, delay: 900 + i * 120, easing: EASE, fill: 'backwards' }
   ));
 
+  // Section titles rise letter by letter.
   const headings = new Map();
-  document.querySelectorAll('h2').forEach(heading => {
-    const letters = splitLetters(heading);
-    letters.forEach(letter => { letter.style.transform = 'translateY(115%)'; });
-    headings.set(heading, letters);
+  document.querySelectorAll('h2').forEach(heading => headings.set(heading, splitLetters(heading)));
+  onView([...headings.keys()], 14, heading => {
+    if (heading.dataset.shown) return;
+    heading.dataset.shown = true;
+    rise(headings.get(heading));
+  }, heading => {
+    delete heading.dataset.shown;
+    headings.get(heading).forEach(letter => { letter.style.transform = 'translateY(115%)'; });
   });
-  onArrival([...headings.keys()], heading => rise(headings.get(heading)));
-  onArrival(document.querySelectorAll('.entries article'), entry => entry.classList.add('seen'));
+
+  // Entry names rise as one line, which keeps their link underline.
+  onView(document.querySelectorAll('h3'), 5, title => {
+    if (title.style.opacity !== '0') return;
+    title.style.opacity = '';
+    title.animate({
+      clipPath: ['inset(0 -5% 100% -5%)', 'inset(-10% -5% -20% -5%)'],
+      transform: ['translateY(100%)', 'none'],
+    }, { duration: 1000, easing: EASE });
+    title.closest('article').classList.add('seen');
+  }, title => { title.style.opacity = 0; });
 
   // The opening line of About darkens word by word with the scroll.
   lead.innerHTML = lead.textContent.trim().split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
@@ -148,13 +161,21 @@ if (!still.matches) {
   addEventListener('scroll', readLead, { passive: true });
   addEventListener('resize', readLead);
   readLead();
+} else {
+  // Reduced motion: titles fade in without moving.
+  onView(document.querySelectorAll('h2, h3'), 5, title => {
+    if (title.style.opacity !== '0') return;
+    title.style.opacity = '';
+    title.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease' });
+  }, title => { title.style.opacity = 0; });
 }
 intro.classList.add('ready');
 
 /* Water lines */
 
 // Fills a canvas with flowing lines that thicken wherever a picture is dark.
-// `place` returns the picture: { map, mapW, mapH, x, y, w, h, gap, fade }.
+// `place` returns the picture: { shade, x, w, gap, fade }, where shade gives the
+// darkness (0 to 1) at a point and x and w are the columns the picture covers.
 // `form` says how fully it has formed, from 0 (plain water) to 1. The lines
 // move with the scroll and mouse, then rest.
 function water(canvas, area, { place, form, picky = 1 }) {
@@ -164,19 +185,9 @@ function water(canvas, area, { place, form, picky = 1 }) {
   let width = 0, height = 0, frame = 0, last = 0;
   let shown = 0, flow = scrollY * 0.004, drift = 0;
 
-  function darkness(x, y) {
-    const { map, mapW, mapH } = picture;
-    const u = Math.min((x - picture.x) / picture.w * (mapW - 1), mapW - 1.01);
-    const v = (y - picture.y) / picture.h * (mapH - 1);
-    if (u < 0 || v < 0 || v >= mapH - 1) return 0;
-    const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * mapW + i;
-    return ((map[k] * (1 - a) + map[k + 1] * a) * (1 - b)
-      + (map[k + mapW] * (1 - a) + map[k + mapW + 1] * a) * b) / 255;
-  }
-
   function draw() {
     const gap = picture?.gap ?? 5;
-    const strength = picture?.map ? shown * (still.matches ? 1 : form(height)) : 0;
+    const strength = picture?.shade ? shown * (still.matches ? 1 : form(height)) : 0;
     const swell = gap * (4 - strength * 3);
 
     // Heights of one line at every x in xs. The sines are split into parts that
@@ -220,7 +231,7 @@ function water(canvas, area, { place, form, picky = 1 }) {
         const lineY = wave(base);
         for (let i = 0; i < xs.length; i++) {
           const x = xs[i], y = lineY(i);
-          const half = darkness(x, y) * strength * gap * 0.48;
+          const half = picture.shade(x, y, strength, flow) * gap * 0.48;
           if (half > 0.12) {
             if (under.length) ctx.lineTo(x, y - half);
             else ctx.moveTo(x, y - half);
@@ -259,7 +270,7 @@ function water(canvas, area, { place, form, picky = 1 }) {
     const ticks = last ? Math.min((now - last) / 16.7, 6) : 1;
     const ease = rate => 1 - (1 - rate) ** ticks;
     last = now;
-    const shownGap = (picture?.map ? 1 : 0) - shown;
+    const shownGap = (picture?.shade ? 1 : 0) - shown;
     const flowGap = drift + scrollY * 0.004 - flow;
     const pullGap = mouse.target - mouse.pull;
     shown += shownGap * ease(0.035);
@@ -289,7 +300,7 @@ function water(canvas, area, { place, form, picky = 1 }) {
     ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--water');
     ctx.lineWidth = 0.75;
     picture = place(width, height);
-    if (still.matches && picture.map) shown = 1;
+    if (still.matches && picture.shade) shown = 1;
     draw();
     wake();
   }
@@ -314,12 +325,16 @@ function range(from, to, step) {
   return Array.from({ length: Math.ceil((to - from) / step) + 1 }, (_, i) => from + i * step);
 }
 
-// Read a drawing as one darkness value (0 to 255) per pixel.
-function readMap(source, mapW, mapH, channel) {
-  const { data } = source.getImageData(0, 0, mapW, mapH);
-  const map = new Uint8Array(mapW * mapH);
-  for (let i = 0; i < map.length; i++) map[i] = data[i * 4 + channel];
-  return map;
+// Turn a drawing into a shade: its opacity at any point, smoothed between pixels.
+function readShade(source, w, h) {
+  const { data } = source.getImageData(0, 0, w, h);
+  const alpha = (x, y) => data[(y * w + x) * 4 + 3];
+  return (x, y, strength) => {
+    const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j;
+    if (i < 0 || j < 0 || i >= w - 1 || j >= h - 1) return 0;
+    return ((alpha(i, j) * (1 - a) + alpha(i + 1, j) * a) * (1 - b)
+      + (alpha(i, j + 1) * (1 - a) + alpha(i + 1, j + 1) * a) * b) / 255 * strength;
+  };
 }
 
 function sheet(w, h) {
@@ -329,38 +344,42 @@ function sheet(w, h) {
   return canvas.getContext('2d', { willReadFrequently: true });
 }
 
-// Hero: the portrait. It melts back into water as the page scrolls.
-const heroCanvas = document.querySelector('.engraving');
-const PORTRAIT_W = 320, PORTRAIT_H = 400;
-let portrait = null;
-
-const hero = water(heroCanvas, document.querySelector('.hero'), {
-  form: height => 1 - clamp(scrollY / (height * 0.7)),
+// Hero: a sun that rises out of the water on load, and sets as the page scrolls.
+const hero = water(document.querySelector('.sunrise'), document.querySelector('.hero'), {
+  form: height => 1 - clamp(scrollY / (height * 0.75)),
   place(width, height) {
     const wide = width > 900;
     const textTop = intro.offsetTop;
-    const w = wide
-      ? Math.min(height * PORTRAIT_W / PORTRAIT_H, width * 0.48)
-      : Math.min(width, (textTop + 50) * PORTRAIT_W / PORTRAIT_H);
-    const h = w * PORTRAIT_H / PORTRAIT_W;
+    const floor = wide ? height : textTop;
+    const radius = wide ? Math.min(height * 0.32, width * 0.19) : Math.min(floor * 0.36, width * 0.36);
+    const centerX = width * (wide ? 0.75 : 0.5);
+    const horizon = floor * (wide ? 0.7 : 0.74);
+    const highest = horizon - radius * 0.8;
+
+    function shade(x, y, strength, flow) {
+      const centerY = highest + (1 - strength) * radius * 2;
+      const dx = x - centerX;
+      if (y < horizon) {
+        // The sun: light at its top, dark towards the water.
+        const edge = clamp((radius - Math.hypot(dx, y - centerY)) / 3);
+        return edge && edge * (0.25 + 0.6 * clamp((y - centerY + radius) / (radius * 1.8)));
+      }
+      // Its reflection: bands that break up and fade with depth.
+      const depth = (y - horizon) / (floor - horizon);
+      const up = clamp((horizon - centerY + radius) / radius);
+      const sway = radius * 0.16 * depth * Math.sin(y * 0.07 + flow * 3);
+      const reach = radius * (0.95 - depth * 0.3) * (0.72 + 0.28 * Math.sin(y * 0.19 - flow * 4));
+      return 0.8 * up * clamp(1 - depth) * clamp((reach - Math.abs(dx - sway)) / (radius * 0.12));
+    }
+
     return {
-      map: portrait, mapW: PORTRAIT_W, mapH: PORTRAIT_H,
-      x: width - w, y: wide ? height - h : 4, w, h,
-      gap: Math.max(3.2, h / 185),
-      // On narrow screens the portrait sits above the text and fades into it.
-      fade: wide ? null : [textTop - 90, textTop + 5],
+      shade, x: centerX - radius * 1.2, w: radius * 2.4,
+      gap: Math.max(4.5, radius / 38),
+      // On narrow screens the scene sits above the text and fades into it.
+      fade: wide ? null : [textTop - 60, textTop + 5],
     };
   },
 });
-
-const image = new Image();
-image.onload = () => {
-  const pixels = sheet(PORTRAIT_W, PORTRAIT_H);
-  pixels.drawImage(image, 0, 0);
-  portrait = readMap(pixels, PORTRAIT_W, PORTRAIT_H, 0);
-  hero.layout();
-};
-image.src = 'assets/portrait-map.png';
 
 // Contact: the water swells into "Say hello" as it scrolls into view.
 const helloCanvas = document.querySelector('.hello');
@@ -381,8 +400,7 @@ const hello = water(helloCanvas, helloCanvas, {
     const bottom = height - size * 0.34;
     lines.forEach((line, i) => pen.fillText(line, left, bottom - (lines.length - 1 - i) * size * 1.12));
     return {
-      map: serifReady ? readMap(pen, width, height, 3) : null, mapW: width, mapH: height,
-      x: 0, y: 0, w: width, h: height,
+      shade: serifReady ? readShade(pen, width, height) : null, x: 0, w: width,
       gap: Math.max(3.2, size / 62),
       fade: [height * 0.14, 0],
     };
