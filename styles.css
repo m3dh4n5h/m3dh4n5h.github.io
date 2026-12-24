@@ -345,16 +345,6 @@ h1 {
 .ring .ticks { stroke-width: 5px; stroke-dasharray: 0.35 4.65; }
 .ring path { stroke: var(--signal); stroke-width: 1.5px; }
 
-/* Line that sweeps down whatever the corner marks lock onto */
-.scan {
-    position: absolute;
-    height: 1px;
-    background: var(--signal);
-    box-shadow: 0 0 12px var(--signal);
-    opacity: 0;
-    pointer-events: none;
-}
-
 .sr {
     position: absolute;
     width: 1px;
@@ -364,7 +354,7 @@ h1 {
     white-space: nowrap;
 }
 
-/* Four corner marks that lock onto the sun, then onto each entry (script.js) */
+/* Four corner marks that lock onto the sun, then onto the entry under the mouse (script.js) */
 .lock {
     position: absolute;
     top: 0;

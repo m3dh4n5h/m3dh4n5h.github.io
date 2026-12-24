@@ -1,6 +1,7 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 let opened = still.matches;
+const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = value => Math.min(1, Math.max(0, value));
 
 /* Nav */
@@ -171,9 +172,10 @@ if (!still.matches) {
     decode(headings.get(heading), 1200, true);
   }, heading => { heading.style.opacity = 0; });
 
-  // The line under each entry's name decodes along with it.
+  // The line under each entry's name decodes along with it. Touch screens skip
+  // this, which keeps scrolling smooth.
   const roles = new Map();
-  document.querySelectorAll('.role').forEach(role => roles.set(role, splitLetters(role)));
+  if (hasMouse) document.querySelectorAll('.role').forEach(role => roles.set(role, splitLetters(role)));
 
   // Entry names are uncovered from left to right, which keeps their link underline.
   onView(document.querySelectorAll('h3'), 5, title => {
@@ -185,7 +187,7 @@ if (!still.matches) {
     );
     const entry = title.closest('article');
     entry.classList.add('seen');
-    decode(roles.get(entry.querySelector('.role')), 900);
+    if (hasMouse) decode(roles.get(entry.querySelector('.role')), 900);
   }, title => { title.style.opacity = 0; });
 
   // Menu links decode under the mouse, and as the phone menu opens.
@@ -430,8 +432,8 @@ const hero = water(document.querySelector('.sunrise'), document.querySelector('.
   },
 });
 
-// Corner marks close in on the sun, then on whichever entry is being read:
-// the one under the mouse, or on touch screens the one mid-screen.
+// Corner marks close in on the sun, then on the entry under the mouse. Touch
+// screens only get the sun, so nothing chases the page while it scrolls.
 const main = document.querySelector('main');
 const corners = Array.from({ length: 4 }, () => {
   const corner = document.createElement('i');
@@ -440,10 +442,6 @@ const corners = Array.from({ length: 4 }, () => {
   main.append(corner);
   return corner;
 });
-const scan = document.createElement('i');
-scan.className = 'scan';
-scan.ariaHidden = 'true';
-main.append(scan);
 const ring = document.querySelector('.ring');
 let locked = null;
 
@@ -473,24 +471,14 @@ function lock(target, moved = false) {
   }
   if (still.matches || moved) return;
 
-  // Confirm the lock: the marks blink, a line sweeps down, the ring turns into place.
+  // Confirm the lock: the marks blink and the ring turns into place.
   corners.forEach(corner => corner.animate({ opacity: [1, 0.1, 1, 0.1, 1] }, { duration: 420, delay: 380 }));
-  Object.assign(scan.style, { left: `${left}px`, top: `${top}px`, width: `${right - left + 14}px` });
-  scan.animate(
-    { transform: ['none', `translateY(${bottom - top + 14}px)`], opacity: [0, 0.8, 0.8, 0] },
-    { duration: target === 'sun' ? 1300 : 800, delay: 250, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }
-  );
   if (target === 'sun') ring.animate({ transform: ['rotate(-120deg) scale(1.25)', 'none'] }, { duration: 1400, easing: EASE });
 }
 
-const entriesList = document.querySelectorAll('.photo, .entries article, .impact-grid article');
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  entriesList.forEach(entry => entry.addEventListener('pointerenter', () => lock(entry)));
-} else {
-  const middle = new IntersectionObserver(seen => seen.forEach(entry => {
-    if (entry.isIntersecting) lock(entry.target);
-  }), { rootMargin: '-45% 0px -55% 0px' });
-  entriesList.forEach(entry => middle.observe(entry));
+if (hasMouse) {
+  document.querySelectorAll('.photo, .entries article, .impact-grid article')
+    .forEach(entry => entry.addEventListener('pointerenter', () => lock(entry)));
 }
 addEventListener('scroll', () => {
   const inHero = scrollY < innerHeight * 0.15;
