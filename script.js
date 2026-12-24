@@ -109,30 +109,49 @@ function splitLetters(heading) {
   return [...visual.querySelectorAll('.word span')];
 }
 
-// Decode a title: every letter flickers through others, then locks into place
-// from left to right. Widths are pinned meanwhile so the line does not jump.
-// Each letter only swaps with others about as wide, so they never overlap.
-const LETTERS = ['fijlrt', 'aceghnopsuvxz', 'mw', 'ABEHKNRSX'];
-const swapFor = letter => {
-  const set = LETTERS.find(group => group.includes(letter)) ?? LETTERS[letter === letter.toLowerCase() ? 1 : 3];
-  return set[Math.floor(Math.random() * set.length)];
-};
+// Decode text: each letter starts as a redaction bar, flickers through symbols,
+// then lands in the accent color, from left to right. Widths are pinned meanwhile
+// and symbols are picked to fit them, so nothing jumps or overlaps.
+const SYMBOLS = '#%&/\\|<>[]{}()+=*!?:;$@0123456789XKVZxz';
+const ruler = document.createElement('canvas').getContext('2d');
+const symbolWidths = new Map();
 
-function decode(letters, duration) {
-  const cells = letters.map(cell => ({ cell, letter: cell.dataset.letter ??= cell.textContent, width: cell.getBoundingClientRect().width }));
-  cells.forEach(({ cell, width }) => { cell.style.width = `${width}px`; });
+function symbolsFor(font, room) {
+  if (!symbolWidths.has(font)) {
+    ruler.font = `100px ${font}`;
+    symbolWidths.set(font, [...SYMBOLS].map(symbol => [symbol, ruler.measureText(symbol).width / 100]));
+  }
+  const fits = symbolWidths.get(font).filter(([, width]) => width <= room * 1.08 && width >= room * 0.45);
+  return fits.length ? fits.map(([symbol]) => symbol) : ['|', '/', '!'];
+}
+
+function decode(letters, duration, redact = false) {
+  const { fontFamily, fontSize } = getComputedStyle(letters[0]);
+  const run = letters.run = (letters.run ?? 0) + 1;
+  const cells = letters.map(cell => {
+    const { width } = cell.getBoundingClientRect();
+    return { cell, width, letter: cell.dataset.letter ??= cell.textContent };
+  });
+  cells.forEach(item => {
+    item.cell.style.width = `${item.width}px`;
+    item.symbols = symbolsFor(fontFamily, item.width / parseFloat(fontSize));
+  });
   const start = performance.now();
   let tick = -1;
   (function flicker(now) {
+    if (letters.run !== run) return;
     const progress = clamp((now - start) / duration);
-    // Swap letters about 20 times a second, whatever the screen's refresh rate.
-    const turn = Math.floor((now - start) / 50);
+    // Swap symbols about 18 times a second, whatever the screen's refresh rate.
+    const turn = Math.floor((now - start) / 55);
     if (turn !== tick || progress === 1) {
       tick = turn;
-      cells.forEach(({ cell, letter }, i) => {
-        const locked = progress === 1 || progress * 1.25 - 0.25 > i / cells.length;
-        cell.textContent = locked ? letter : swapFor(letter);
-        if (locked) cell.style.width = '';
+      cells.forEach(({ cell, letter, symbols }, i) => {
+        const place = i / cells.length;
+        const solved = progress === 1 || progress > 0.35 + place * 0.55;
+        const hidden = redact && progress < 0.08 + place * 0.5;
+        cell.textContent = solved || hidden ? letter : symbols[Math.floor(Math.random() * symbols.length)];
+        cell.className = hidden ? 'redacted' : solved && progress < 0.45 + place * 0.55 ? 'solved' : '';
+        if (solved) cell.style.width = '';
       });
     }
     if (progress < 1) requestAnimationFrame(flicker);
@@ -149,8 +168,12 @@ if (!still.matches) {
   onView([...headings.keys()], 14, heading => {
     if (heading.style.opacity !== '0') return;
     heading.style.opacity = '';
-    decode(headings.get(heading), 900);
+    decode(headings.get(heading), 1200, true);
   }, heading => { heading.style.opacity = 0; });
+
+  // The line under each entry's name decodes along with it.
+  const roles = new Map();
+  document.querySelectorAll('.role').forEach(role => roles.set(role, splitLetters(role)));
 
   // Entry names are uncovered from left to right, which keeps their link underline.
   onView(document.querySelectorAll('h3'), 5, title => {
@@ -160,8 +183,19 @@ if (!still.matches) {
       { clipPath: ['inset(-10% 100% -20% 0)', 'inset(-10% 0 -20% 0)'] },
       { duration: 900, easing: EASE }
     );
-    title.closest('article').classList.add('seen');
+    const entry = title.closest('article');
+    entry.classList.add('seen');
+    decode(roles.get(entry.querySelector('.role')), 900);
   }, title => { title.style.opacity = 0; });
+
+  // Menu links decode under the mouse, and as the phone menu opens.
+  const labels = [...links.values()].map(link => splitLetters(link.firstElementChild));
+  [...links.values()].forEach((link, i) => link.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') decode(labels[i], 450);
+  }));
+  menuButton.addEventListener('click', () => {
+    if (header.classList.contains('menu-open')) labels.forEach((label, i) => decode(label, 700 + i * 90));
+  });
 
   // The opening line of About darkens word by word with the scroll.
   lead.innerHTML = lead.textContent.trim().split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
@@ -406,10 +440,17 @@ const corners = Array.from({ length: 4 }, () => {
   main.append(corner);
   return corner;
 });
+const scan = document.createElement('i');
+scan.className = 'scan';
+scan.ariaHidden = 'true';
+main.append(scan);
+const ring = document.querySelector('.ring');
 let locked = null;
 
-function lock(target) {
+function lock(target, moved = false) {
+  if (target === locked && !moved) return;
   locked = target;
+  ring.style.opacity = target === 'sun' ? 1 : 0;
   corners.forEach(corner => { corner.style.opacity = target ? 1 : 0; });
   if (!target) return;
   let box = sun;
@@ -424,9 +465,25 @@ function lock(target) {
   [[left, top], [right, top], [right, bottom], [left, bottom]].forEach(([x, y], i) => {
     corners[i].style.transform = `translate(${x}px, ${y}px)`;
   });
+  if (target === 'sun') {
+    const size = box.width * 1.1;
+    ring.style.width = ring.style.height = `${size}px`;
+    ring.style.left = `${box.left + (box.width - size) / 2}px`;
+    ring.style.top = `${box.top + (box.height - size) / 2}px`;
+  }
+  if (still.matches || moved) return;
+
+  // Confirm the lock: the marks blink, a line sweeps down, the ring turns into place.
+  corners.forEach(corner => corner.animate({ opacity: [1, 0.1, 1, 0.1, 1] }, { duration: 420, delay: 380 }));
+  Object.assign(scan.style, { left: `${left}px`, top: `${top}px`, width: `${right - left + 14}px` });
+  scan.animate(
+    { transform: ['none', `translateY(${bottom - top + 14}px)`], opacity: [0, 0.8, 0.8, 0] },
+    { duration: target === 'sun' ? 1300 : 800, delay: 250, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }
+  );
+  if (target === 'sun') ring.animate({ transform: ['rotate(-120deg) scale(1.25)', 'none'] }, { duration: 1400, easing: EASE });
 }
 
-const entriesList = document.querySelectorAll('.entries article, .impact-grid article');
+const entriesList = document.querySelectorAll('.photo, .entries article, .impact-grid article');
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   entriesList.forEach(entry => entry.addEventListener('pointerenter', () => lock(entry)));
 } else {
@@ -441,7 +498,24 @@ addEventListener('scroll', () => {
   if (inHero && locked !== 'sun') lock('sun');
   else if (!inHero && locked === 'sun') lock(null);
 }, { passive: true });
-addEventListener('resize', () => lock(locked));
+addEventListener('resize', () => lock(locked, true));
+
+// The crosshair follows the mouse across the hero.
+const heroArea = document.querySelector('.hero');
+const crossX = document.querySelector('.cross-x'), crossY = document.querySelector('.cross-y');
+let hunting = false;
+
+function aim(x, y, strength) {
+  crossX.style.transform = `translateY(${y}px)`;
+  crossY.style.transform = `translateX(${x}px)`;
+  crossX.style.opacity = crossY.style.opacity = strength;
+}
+heroArea.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || still.matches || hunting || !opened) return;
+  const box = heroArea.getBoundingClientRect();
+  aim(event.clientX - box.left, event.clientY - box.top, 0.4);
+});
+heroArea.addEventListener('pointerleave', () => { crossX.style.opacity = crossY.style.opacity = 0; });
 
 // Contact: the water swells into "Say hello" as it scrolls into view.
 const helloCanvas = document.querySelector('.hello');
@@ -474,8 +548,8 @@ document.fonts.load(`100px ${SERIF}`).then(() => {
   hello.layout();
 });
 
-/* Opening: a bar runs across a black screen, then the name decodes, the sun
-   rises, and the corner marks close in on it. */
+/* Opening: on a black screen a crosshair hunts for the sun as it rises and the
+   name is declassified, then the corner marks and ring lock on. */
 
 function open() {
   opened = true;
@@ -490,10 +564,10 @@ function open() {
     { opacity: [0, 1], transform: [from, 'none'] },
     { duration: 900, delay, easing: EASE, fill: 'backwards' }
   );
-  decode(splitLetters(intro.querySelector('h1')), 1300);
-  appear(header, 200);
-  appear(document.querySelector('.sunrise'), 0);
-  intro.querySelectorAll('p, .button').forEach((element, i) => appear(element, 700 + i * 120, 'translateY(14px)'));
+  decode(splitLetters(intro.querySelector('h1')), 2200, true);
+  appear(header, 500);
+  appear(document.querySelector('.sunrise'), 200);
+  intro.querySelectorAll('p, .button').forEach((element, i) => appear(element, 1300 + i * 120, 'translateY(14px)'));
 
   if (!atTop) return;
   corners.forEach((corner, i) => {
@@ -501,17 +575,37 @@ function open() {
     const y = i < 2 ? 24 : innerHeight - 110;
     corner.style.transform = `translate(${x}px, ${y}px)`;
   });
-  setTimeout(() => { if (!locked && scrollY < innerHeight * 0.15) lock('sun'); }, 1000);
+  hunt();
 }
 
-if (still.matches) open();
-else {
-  const bar = document.createElement('i');
-  bar.className = 'load-bar';
-  document.body.append(bar);
-  bar.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
-    .finished.then(() => {
-      open();
-      bar.animate({ opacity: [1, 0] }, { duration: 400, fill: 'forwards' }).finished.then(() => bar.remove());
-    });
+// Sweep past the sun, correct, and settle on its center.
+async function hunt() {
+  hunting = true;
+  const { offsetWidth: width, offsetHeight: height } = heroArea;
+  const x = sun.left + sun.width / 2, y = sun.top + sun.height / 2;
+  const timing = { duration: 1300, easing: 'linear', fill: 'both' };
+  const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const path = (axis, stops) => ({
+    transform: stops.map(stop => `translate${axis}(${stop}px)`),
+    offset: [0, 0.45, 0.6, 0.85, 1],
+    opacity: [0, 0.8, 0.8, 0.8, 0.8],
+    easing: ease,
+  });
+  const over = Math.min(x + width * 0.1, width - 8);
+  const moves = [
+    crossX.animate(path('Y', [height, y * 0.55, y * 0.55, y, y]), timing),
+    crossY.animate(path('X', [0, over, over, x, x]), timing),
+  ];
+  await Promise.all(moves.map(move => move.finished));
+  if (scrollY < innerHeight * 0.15) lock('sun');
+  aim(x, y, 0.8);
+  moves.forEach(move => move.cancel());
+  requestAnimationFrame(() => aim(x, y, 0));
+  hunting = false;
 }
+
+// Wait for the title font, but never for long.
+Promise.race([
+  document.fonts.load(`100px ${SERIF}`),
+  new Promise(resolve => setTimeout(resolve, 1200)),
+]).then(open, open);
