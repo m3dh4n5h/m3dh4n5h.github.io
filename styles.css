@@ -126,7 +126,9 @@ nav a {
     text-decoration: none;
     white-space: nowrap;
 }
-nav a[aria-current] { color: var(--text); }
+nav a[aria-current], nav a:active { color: var(--text); }
+/* Taps darken the link instead of flashing a blue box. */
+.site-header a, .menu-button { -webkit-tap-highlight-color: transparent; }
 
 /* One underline that glides to the current or hovered link (script.js). */
 .nav-line {
