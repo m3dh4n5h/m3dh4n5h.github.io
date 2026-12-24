@@ -1,11 +1,4 @@
 @font-face {
-    font-family: 'Libre Caslon Condensed';
-    src: url('assets/fonts/libre-caslon-condensed.woff2') format('woff2');
-    font-weight: 400;
-    font-display: swap;
-}
-
-@font-face {
     font-family: 'Hanken Grotesk';
     src: url('assets/fonts/hanken-grotesk.woff2') format('woff2');
     font-weight: 100 900;
@@ -13,21 +6,19 @@
 }
 
 :root {
-    --bg: #0e0d0c;
-    --text: #f7f3ea;
-    --muted: #b8b2a7;
-    --line: #2b2825;
-    --accent: #e8c65a;
+    --bg: #ffffff;
+    --text: #16181a;
+    --muted: #54595e;
+    --line: #e4e6e8;
 
-    --serif: 'Libre Caslon Condensed', 'Iowan Old Style', Georgia, serif;
     --sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     --header: 72px;
     --gutter: clamp(1.25rem, 5vw, 4rem);
-    /* Centers header, sections and footer on the same 68rem column. */
-    --edge: max(var(--gutter), calc((100% - 68rem) / 2));
-    --section: clamp(6rem, 13vw, 11rem);
-    --radius: 12px;
+    /* Centers header, sections and footer on the same 60rem column. */
+    --edge: max(var(--gutter), calc((100% - 60rem) / 2));
+    --section: clamp(5rem, 10vw, 8rem);
+    --radius: 6px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
@@ -45,27 +36,25 @@ body {
 }
 
 img { display: block; max-width: 100%; height: auto; }
-em { font-style: normal; color: var(--accent); }
 sub { font-size: 0.7em; line-height: 0; }
 
-h1, h2, h3, .finding-text, .email {
+h1, h2, h3 {
     color: var(--text);
-    font-family: var(--serif);
-    font-weight: 400;
+    font-weight: 600;
     text-wrap: balance;
 }
 
 h2 {
-    font-size: clamp(2.5rem, 4.5vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.015em;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
-h3 a { text-decoration-color: #4a4640; text-underline-offset: 0.18em; }
+h3 a { text-decoration-color: #c3c7cb; text-underline-offset: 0.18em; }
 
 h3 {
-    font-size: clamp(1.75rem, 2.6vw, 2.125rem);
-    line-height: 1.15;
+    font-size: 1.25rem;
+    line-height: 1.35;
     letter-spacing: -0.01em;
 }
 
@@ -73,14 +62,14 @@ p { text-wrap: pretty; }
 
 a {
     color: var(--text);
-    text-decoration-color: #6f6a62;
+    text-decoration-color: #9aa0a6;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
     transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 
 :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--text);
     outline-offset: 4px;
     border-radius: 2px;
 }
@@ -110,7 +99,9 @@ a {
 }
 
 .wordmark {
-    font: 400 1.5rem/1 var(--serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1;
     text-decoration: none;
 }
 
@@ -123,7 +114,7 @@ nav a {
     text-decoration: none;
     white-space: nowrap;
 }
-nav a[aria-current] { color: var(--accent); }
+nav a[aria-current] { color: var(--text); text-decoration: underline; }
 
 /* Shared section frame */
 main > section {
@@ -141,26 +132,24 @@ main > section:not(.hero) {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: clamp(2rem, 6vw, 5rem);
-    min-height: min(calc(100dvh - var(--header)), 54rem);
-    padding-block: 1.5rem 3rem;
+    padding-block: clamp(3rem, 9vw, 7rem) 0;
 }
 
 h1 {
-    font-size: clamp(2.875rem, 6.4vw, 5.5rem);
-    line-height: 1;
-    letter-spacing: -0.025em;
+    font-size: clamp(2.5rem, 5.5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
 }
 
 .hero-text p {
     max-width: 27rem;
-    margin-block: 1.75rem 2.25rem;
+    margin-block: 1.25rem 2rem;
     font-size: 1.25rem;
     line-height: 1.5;
 }
 
 .hero-photo {
-    /* Fits the column and the window height, always at 4:5. */
-    width: min(29.5rem, 38vw, calc((100dvh - var(--header) - 4.5rem) * 0.8));
+    width: min(20rem, 32vw);
     border-radius: var(--radius);
 }
 
@@ -188,7 +177,7 @@ h1 {
 .about-text > .lead {
     margin-bottom: 2rem;
     color: var(--text);
-    font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+    font-size: 1.375rem;
     line-height: 1.4;
 }
 
@@ -208,30 +197,20 @@ h1 {
     display: grid;
     grid-template-columns: 1fr 2fr;
     gap: 2rem;
-    margin-top: clamp(3rem, 6vw, 4.5rem);
+    margin-top: 3rem;
 }
-.experience .when { padding-top: 0.45rem; }
-.experience article div > p:not(.role) { max-width: 38rem; margin-top: 0.75rem; }
+.experience article div > p:not(.role) { max-width: 38rem; margin-block: 0.5rem; }
 
-.role { margin-top: 0.35rem; color: var(--text); }
-
-/* Research finding */
-.finding p:not(.finding-text) { margin-block: 1.75rem 0.5rem; }
-.finding-text {
-    max-width: 15em;
-    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-}
+.role { margin-top: 0.1rem; color: var(--text); }
 
 /* Social impact */
 .impact-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3.5rem clamp(2rem, 8vw, 7rem);
-    margin-top: 3.5rem;
+    gap: 3rem clamp(2rem, 7vw, 5rem);
+    margin-top: 3rem;
 }
-.impact article > p:last-child { margin-top: 0.75rem; }
+.impact article > p:last-child { margin-top: 0.5rem; }
 
 /* Contact */
 main > .contact {
@@ -239,17 +218,14 @@ main > .contact {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    min-height: 85dvh;
+    min-height: 70dvh;
     padding-block: var(--section);
     scroll-margin-top: 0;
 }
-.contact p { max-width: 30rem; margin-block: 1.25rem 2.5rem; }
+.contact p { max-width: 30rem; margin-block: 1rem 1.5rem; }
 .email {
-    color: var(--accent);
-    font-size: clamp(2.25rem, 7.5vw, 5.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    text-decoration: none;
+    font-size: 1.375rem;
+    font-weight: 600;
 }
 
 footer {
@@ -264,9 +240,8 @@ footer {
 .footer-links { display: flex; gap: 2rem; }
 
 @media (hover: hover) and (pointer: fine) {
-    a:hover { color: var(--accent); text-decoration-color: currentColor; }
-    .button:hover { background: var(--accent); color: var(--bg); }
-    .email:hover { color: var(--text); }
+    a:hover { color: var(--text); text-decoration-color: currentColor; }
+    .button:hover { background: #3a3f44; color: var(--bg); }
 }
 
 @media (max-width: 800px) {
@@ -288,7 +263,7 @@ footer {
         gap: 3rem;
         padding-top: 2.5rem;
     }
-    .hero-photo { width: 100%; max-width: 30rem; }
+    .hero-photo { width: 14rem; }
 
     .about, .experience article { grid-template-columns: 1fr; }
     .experience article { gap: 0.25rem; }
